@@ -7,10 +7,10 @@ from django.core import signing
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
-from . import interpret, meter
-from .calc import advisor, num, rental
-from .catalog import filters, live
-from .models import GPU, AIModel, Article, ChatTurn, Provider
+from radar.assistant import interpret, meter
+from radar.calculators.calc import advisor, num, rental
+from radar.catalog import filters, live
+from radar.models import GPU, AIModel, Article, ChatTurn, Provider
 
 
 def reply(data, visitor="internal"):

@@ -7,7 +7,7 @@ from django.db import transaction
 from django.forms import modelform_factory
 from django.utils import timezone
 
-from .models import GPU, Integration, Offer, Provider, SyncRun
+from radar.models import GPU, Integration, Offer, Provider, SyncRun
 
 FIELDS = [f.name for f in Offer._meta.fields if f.editable and f.name != "id"]
 Form = modelform_factory(Offer, fields=FIELDS)

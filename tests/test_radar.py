@@ -13,10 +13,10 @@ from django.core.management import call_command
 from django.test import Client, SimpleTestCase, TestCase
 from django.utils.timezone import now
 
-from . import models as m
-from .calc import advisor, rental, vram
-from .catalog import filters
-from .services import FIELDS, parse, sync
+from radar import models as m
+from radar.calculators.calc import advisor, rental, vram
+from radar.catalog import filters
+from radar.integrations.services import FIELDS, parse, sync
 
 
 class Calculations(SimpleTestCase):
@@ -204,7 +204,7 @@ class Integration(TestCase):
                 error.status = 429
             adapter = Mock()
             adapter.fetch_offers.side_effect = error
-            with patch.dict("radar.services.ADAPTERS", {self.p.slug: adapter}):
+            with patch.dict("radar.integrations.services.ADAPTERS", {self.p.slug: adapter}):
                 run = sync(i, lambda n: None)
                 self.assertIn(run.result, ("TimeoutError", "429"))
                 self.assertEqual(adapter.fetch_offers.call_count, 3)
@@ -337,8 +337,10 @@ class Integration(TestCase):
         c = Client(enforce_csrf_checks=True)
         self.assertEqual(c.post("/api/chat", "{}", content_type="application/json").status_code, 403)
 
-    @patch("radar.interpret.configured", return_value=True)
-    @patch("radar.interpret.external", return_value={"task": "llm", "params": "7", "bits": "4"})
+    @patch("radar.assistant.interpret.configured", return_value=True)
+    @patch(
+        "radar.assistant.interpret.external", return_value={"task": "llm", "params": "7", "bits": "4"}
+    )
     def test_admin_chat_switch(self, api, configured):
         url = "/admin/assistant/"
         self.client.force_login(self.user)
@@ -365,9 +367,9 @@ class Integration(TestCase):
         YANDEX_API_KEY="test-only",
         AI_DAILY_LIMIT="5",
     )
-    @patch("radar.interpret.HTTPSConnection")
+    @patch("radar.assistant.interpret.HTTPSConnection")
     def test_yandex(self, connect):
-        from . import interpret
+        from radar.assistant import interpret
 
         cache.clear()
         m.Config.objects.update(ai_chat=True)
@@ -404,9 +406,9 @@ class Integration(TestCase):
         YANDEX_FOLDER_ID="folder",
         YANDEX_MODEL="yandexgpt-5.1",
     )
-    @patch("radar.interpret.HTTPSConnection")
+    @patch("radar.assistant.interpret.HTTPSConnection")
     def test_ai_budget_and_context(self, conn):
-        from . import meter
+        from radar.assistant import meter
 
         m.Config.objects.update(ai_chat=True)
 
@@ -485,7 +487,7 @@ class Integration(TestCase):
         self.assertContains(self.client.get(url), "Подключена")
 
     def test_affiliate_directory(self):
-        from .partners import PartnerForm
+        from radar.integrations.partners import PartnerForm
 
         entries = m.Affiliate.objects.all()
         self.assertEqual(entries.exclude(signup="").count(), 10)

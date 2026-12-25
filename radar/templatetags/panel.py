@@ -1,8 +1,9 @@
 from django import template
 from django.utils import timezone
 
-from radar import meter, partners
 from radar import models as m
+from radar.assistant import meter
+from radar.integrations import partners
 
 register = template.Library()
 GROUPS = [

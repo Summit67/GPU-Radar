@@ -5,8 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.timezone import now
 
-from . import models as m
-from .calc import advisor, num, pick
+from radar import models as m
+from radar.calculators.calc import advisor, num, pick
 
 
 def live(cls):

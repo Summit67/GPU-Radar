@@ -8,7 +8,7 @@ from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models as m
 from django.utils import timezone as tz
 
-REG = json.loads(Path(__file__).with_name("registry.json").read_text(encoding="utf8"))
+REG = json.loads((Path(__file__).parent / "data" / "registry.json").read_text(encoding="utf8"))
 
 
 def domain(url):

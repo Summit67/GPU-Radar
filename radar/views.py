@@ -11,10 +11,10 @@ from django.utils.html import escape
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 
-from . import models as m
-from .calc import ENGINES, num, pick, rental, vram
-from .catalog import convert, filters, live, offers, recommend, target
-from .interpret import enabled
+from radar import models as m
+from radar.assistant.interpret import enabled
+from radar.calculators.calc import ENGINES, num, pick, rental, vram
+from radar.catalog import convert, filters, live, offers, recommend, target
 
 titles = {
     "": "GPU Radar",

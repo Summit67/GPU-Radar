@@ -1,9 +1,9 @@
 from django.contrib import admin
 from django.urls import path, re_path
 
-from . import views as v
-from .admin import assistant_stats, dashboard
-from .chat import chat
+from radar import views as v
+from radar.admin import assistant_stats, dashboard
+from radar.assistant.chat import chat
 
 urlpatterns = [
     path("", v.home),

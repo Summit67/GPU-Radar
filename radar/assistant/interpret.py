@@ -8,8 +8,8 @@ from http.client import HTTPException, HTTPSConnection
 from django.core.cache import cache
 from django.utils.timezone import now
 
-from . import meter
-from .models import ChatTurn, Config
+from radar.assistant import meter
+from radar.models import ChatTurn, Config
 
 TASKS = {
     "tune": r"дообуч|fine[- ]?tun|lora",

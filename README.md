@@ -2,9 +2,9 @@
 
 **ИИ-консультант по аренде облачных видеокарт.** Опишите задачу своими словами. GPU Radar уточнит параметры, оценит объём видеопамяти и рассчитает расходы на аренду.
 
-[Техкарта в PDF](output/pdf/GPU-Radar.pdf) · [Техкарта на GitHub](TECH_CARD.md)
+[Техкарта в PDF](docs/GPU-Radar.pdf) · [Техкарта на GitHub](docs/TECH_CARD.md)
 
-![Главная страница GPU Radar с чатом и выбором задачи](docs/gpu-radar.png)
+![Главная страница GPU Radar с чатом и выбором задачи](docs/screenshots/gpu-radar.png)
 
 ## Как проходит подбор
 
@@ -23,7 +23,7 @@
 <details>
 <summary>Посмотреть панель ИИ-консультанта на тестовой базе</summary>
 
-![Переключатель ИИ, лимиты и статистика](docs/assistant-admin.png)
+![Переключатель ИИ, лимиты и статистика](docs/screenshots/assistant-admin.png)
 
 </details>
 
@@ -32,3 +32,21 @@
 Второй агент будет отслеживать цены и акции партнёров. Перед публикацией он отправит изменения в Telegram и дождётся подтверждения администратора.
 
 **Технологии** · Python · Django · PostgreSQL · JavaScript · Docker Compose
+
+<details>
+<summary>Локальный запуск и тесты</summary>
+
+Из корня проекта выполните команды с Python 3.12 и Docker Compose. Если файл `.env` уже есть, пропустите первую команду.
+
+```sh
+python scripts/init_env.py
+docker compose up -d --build --wait
+docker compose exec web python manage.py createsuperuser
+docker compose exec -T web python manage.py test
+```
+
+[Главная](http://127.0.0.1:8077/ru) · [Админка](http://127.0.0.1:8077/admin/)
+
+Для браузерных проверок нужны Chrome и пакеты из `requirements-dev.txt`. Запускайте `python tests/e2e.py` на локальном сайте с выключенной внешней моделью и `python manage.py test tests.admin_e2e` на тестовой базе.
+
+</details>

@@ -2,7 +2,7 @@ from decimal import Decimal as D
 from decimal import InvalidOperation
 from math import ceil
 
-from .models import CURRENCIES, AIModel
+from radar.models import CURRENCIES, AIModel
 
 
 def num(data, key, default=None, lo=0, hi=10**9, integer=False):

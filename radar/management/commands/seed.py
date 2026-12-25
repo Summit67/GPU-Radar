@@ -30,7 +30,7 @@ class Command(BaseCommand):
             return
         Config.objects.create()
         terms = json.loads(
-            (Path(__file__).resolve().parents[2] / "affiliate_terms_20261222.json").read_text(
+            (Path(__file__).resolve().parents[2] / "data" / "affiliate_terms_20261222.json").read_text(
                 encoding="utf8"
             )
         )

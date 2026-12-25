@@ -1,6 +1,10 @@
 import os
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+SHOTS = Path(__file__).resolve().parents[1] / "local" / "screenshots"
+SHOTS.mkdir(parents=True, exist_ok=True)
 
 base = os.getenv("TEST_SITE", "http://127.0.0.1:8077")
 with sync_playwright() as p:
@@ -27,13 +31,13 @@ with sync_playwright() as p:
             if path == "/ru":
                 assert page.locator(".robot").is_visible()
                 page.wait_for_timeout(400)
-                page.screenshot(path=f"home{w}.png")
+                page.screenshot(path=SHOTS / f"home{w}.png")
                 print(w, page.evaluate("metrics"))
                 page.keyboard.press("Tab")
                 assert page.evaluate("document.activeElement.className==='brand'")
                 page.click("#theme")
                 page.wait_for_timeout(180)
-                page.screenshot(path=f"day{w}.png")
+                page.screenshot(path=SHOTS / f"day{w}.png")
                 page.click("#theme")
                 page.evaluate("document.activeElement.blur()")
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (path, w)
@@ -51,7 +55,7 @@ with sync_playwright() as p:
         const [sky, far, near] = Array.from(document.querySelectorAll('#landscape canvas'), el => el.getBoundingClientRect().top)
         return near < far && far < sky && sky < 0
     }""")
-    page.screenshot(path="scroll.png")
+    page.screenshot(path=SHOTS / "scroll.png")
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_function(
         "() => [...document.querySelectorAll('#landscape canvas')].every(el => getComputedStyle(el).transform==='none')"
@@ -86,9 +90,9 @@ with sync_playwright() as p:
     frame = city_frame()
     page.wait_for_timeout(600)
     assert city_frame() == frame
-    page.screenshot(path="day.png", animations="disabled")
+    page.screenshot(path=SHOTS / "day.png", animations="disabled")
     page.set_viewport_size({"width": 360, "height": 850})
-    page.screenshot(path="day360short.png", animations="disabled")
+    page.screenshot(path=SHOTS / "day360short.png", animations="disabled")
     page.click("#menu")
     assert page.locator("#nav a[href$=providers]").is_visible()
     page.keyboard.press("Escape")
@@ -107,7 +111,7 @@ with sync_playwright() as p:
     page.wait_for_selector("#thread a[href*='rental-calculator?']")
     assert "12.00 USD" in page.inner_text("#thread")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    page.screenshot(path="dialogue.png", animations="disabled")
+    page.screenshot(path=SHOTS / "dialogue.png", animations="disabled")
     page.click("#restart")
     assert page.locator("#starter").is_visible()
     page.set_viewport_size({"width": 1280, "height": 960})

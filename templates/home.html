@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block body %}
 
-<script src="/static/chat.js" defer></script>
+<script src="/static/js/chat.js" defer></script>
 <div class="wrap assistant" id="assistant" data-base="{{base}}" data-currency="{{currency}}">
  <div class="welcome">
  {% include "robot.html" %}
@@ -16,6 +16,6 @@
  <button type="submit" class="primary">{% if en %}Send{% else %}Отправить{% endif %}<svg class="ic" aria-hidden="true"><use href="#arrow"/></svg></button>
  </div></form>
  <div id="starter"><h2>{% if en %}Or choose a task{% else %}Или выберите задачу{% endif %}</h2>
- <div class="choices">{% for task in tasks %}<a href="{{base}}/tools/gpu-advisor?task={{task}}" class="task-choice" data-task="{{task}}"><img src="/static/{{task}}.svg" alt="" width="32" height="32">{% if task == 'llm' %}{% if en %}Run a chatbot{% else %}Запустить чат-бота{% endif %}{% elif task == 'image' %}{% if en %}Create images{% else %}Создать картинки{% endif %}{% elif task == 'video' %}{% if en %}Generate video{% else %}Создать видео{% endif %}{% elif task == 'train' %}{% if en %}Train a model{% else %}Обучить модель{% endif %}{% elif task == 'render' %}{% if en %}Render in 3D{% else %}3D-рендеринг{% endif %}{% else %}{% if en %}Fine-tune{% else %}Дообучить модель{% endif %}{% endif %}<svg class="ic"><use href="#up"/></svg></a>{% endfor %}</div></div>
+ <div class="choices">{% for task in tasks %}<a href="{{base}}/tools/gpu-advisor?task={{task}}" class="task-choice" data-task="{{task}}"><img src="/static/images/{{task}}.svg" alt="" width="32" height="32">{% if task == 'llm' %}{% if en %}Run a chatbot{% else %}Запустить чат-бота{% endif %}{% elif task == 'image' %}{% if en %}Create images{% else %}Создать картинки{% endif %}{% elif task == 'video' %}{% if en %}Generate video{% else %}Создать видео{% endif %}{% elif task == 'train' %}{% if en %}Train a model{% else %}Обучить модель{% endif %}{% elif task == 'render' %}{% if en %}Render in 3D{% else %}3D-рендеринг{% endif %}{% else %}{% if en %}Fine-tune{% else %}Дообучить модель{% endif %}{% endif %}<svg class="ic"><use href="#up"/></svg></a>{% endfor %}</div></div>
 </div>
 {% endblock %}

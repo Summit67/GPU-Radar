@@ -6,7 +6,7 @@ from django.db import migrations
 
 def fill(apps, schema_editor):
     terms = json.loads(
-        (Path(__file__).resolve().parents[1] / "affiliate_terms_20261222.json").read_text(
+        (Path(__file__).resolve().parents[1] / "data" / "affiliate_terms_20261222.json").read_text(
             encoding="utf8"
         )
     )

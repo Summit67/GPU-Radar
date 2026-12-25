@@ -1,11 +1,15 @@
-"""Run with python manage.py test admin_e2e (isolated test DB, Chrome)."""
+"""Run with python manage.py test tests.admin_e2e (isolated test DB, Chrome)."""
 
 import secrets
+from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.management import call_command
 from playwright.sync_api import sync_playwright
+
+SHOTS = Path(__file__).resolve().parents[1] / "local" / "screenshots"
+SHOTS.mkdir(parents=True, exist_ok=True)
 
 
 class PanelBrowser(StaticLiveServerTestCase):
@@ -24,13 +28,13 @@ class PanelBrowser(StaticLiveServerTestCase):
             page.fill("#id_password", password)
             page.click('[type="submit"]')
             page.wait_for_selector(".cta")
-            page.screenshot(path="panel.png")
+            page.screenshot(path=SHOTS / "panel.png")
             page.click(".cta")
             page.wait_for_selector("#result_list")
-            page.screenshot(path="partners.png")
+            page.screenshot(path=SHOTS / "partners.png")
             page.locator("#result_list").get_by_text("RunPod", exact=True).click()
             page.wait_for_selector("#id_target")
-            page.screenshot(path="partnerform.png")
+            page.screenshot(path=SHOTS / "partnerform.png")
             self.assertIn("12%", page.inner_text(".terms-grid"))
             edit_url = page.url
             page.fill("#id_target", "https://console.runpod.io/?test=1")
@@ -49,20 +53,20 @@ class PanelBrowser(StaticLiveServerTestCase):
                 page.set_viewport_size({"width": 375, "height": 844})
                 page.goto(path)
                 print(path, page.evaluate("document.documentElement.scrollWidth"))
-                page.screenshot(path="mobile" + path.split("/")[-2] + ".png")
+                page.screenshot(path=SHOTS / f"mobile{path.split('/')[-2]}.png")
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             page.check('[name="ai_chat"]')
             page.click('[name="action"][value="save_chat"]')
             self.assertTrue(page.is_checked('[name="ai_chat"]'))
             page.set_viewport_size({"width": 1280, "height": 960})
             page.goto(self.live_server_url + "/admin/assistant/")
-            page.screenshot(path="assistant-preview.png")
+            page.screenshot(path=SHOTS / "assistant-preview.png")
             page.set_viewport_size({"width": 375, "height": 844})
             page.goto(self.live_server_url + "/ru")
             self.assertEqual(page.locator("#composer input[type=checkbox]").count(), 0)
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             page.set_viewport_size({"width": 1280, "height": 960})
             page.wait_for_timeout(400)
-            page.screenshot(path="home-admin-ai.png")
+            page.screenshot(path=SHOTS / "home-admin-ai.png")
             self.assertFalse(errors, errors)
             browser.close()

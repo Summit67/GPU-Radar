@@ -1,4 +1,4 @@
-@font-face{font-family:Pixel;src:url(PixelifySans.ttf) format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:Pixel;src:url(../fonts/PixelifySans.ttf) format("truetype");font-weight:400 700;font-display:swap}
 :root{--bg:#0d0e21;--surface:#191a35;--raised:#222446;--line:#393b63;--ink:#f7f6ff;--secondary:#bebfdd;--accent:#52f5b2;--tint:#173938;--shadow:#060617}
 :root[data-theme=light]{--bg:#f1f9fc;--surface:#fcfeff;--raised:#e3f4f6;--line:#adcdd6;--ink:#13344b;--secondary:#39586a;--accent:#006356;--shadow:#30557830}
 body{font-family:Arial,"Segoe UI",sans-serif}

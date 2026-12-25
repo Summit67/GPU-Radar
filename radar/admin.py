@@ -8,9 +8,9 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from . import models as m
-from . import partners
-from .services import FIELDS, parse, sync
+from radar import models as m
+from radar.integrations import partners
+from radar.integrations.services import FIELDS, parse, sync
 
 admin.site.site_header = "GPU Radar"
 admin.site.site_title = "Панель управления GPU Radar"
@@ -191,7 +191,7 @@ def assistant_stats(request):
     from collections import Counter
     from decimal import Decimal
 
-    from . import interpret, meter
+    from radar.assistant import interpret, meter
 
     if not request.user.is_superuser:
         return HttpResponseForbidden()

@@ -8,8 +8,8 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 from django.utils.html import format_html
 
-from . import models as m
-from .catalog import target
+from radar import models as m
+from radar.catalog import target
 
 STATES = {
     "live": "Подключена",

@@ -6,7 +6,7 @@ from django.db.models import Sum
 from django.utils.crypto import salted_hmac
 from django.utils.timezone import now
 
-from .models import BudgetMonth, ChatTurn
+from radar.models import BudgetMonth, ChatTurn
 
 DAY = 15_000_000
 MONTH = 450_000_000

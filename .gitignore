@@ -14,10 +14,10 @@ GPU-Radar.zip
 
 .env.*
 !.env.example
-!docs/gpu-radar.png
+!docs/screenshots/*.png
 *.pem
 *.key
 *.zip
 
 /PRESENTATION.md
-/tmp/pdfs/
+/local/

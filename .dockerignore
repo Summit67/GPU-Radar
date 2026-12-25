@@ -12,5 +12,7 @@ backups
 GPU-Radar.zip
 
 PRESENTATION.md
-tmp/pdfs
+local
+docs
+.env.*
 *.zip

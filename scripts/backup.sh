@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 umask 077
 mkdir -p backups
 out="backups/radar-$(date -u +%Y%m%dT%H%M%SZ).dump"

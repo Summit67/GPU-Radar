@@ -6,8 +6,8 @@ from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 from django.utils.timezone import now
 
+from radar.integrations.services import schedule
 from radar.models import ChatTurn, Click, SyncRun
-from radar.services import schedule
 
 
 class Command(BaseCommand):
