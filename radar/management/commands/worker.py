@@ -17,5 +17,7 @@ class Command(BaseCommand):
             schedule()
             for model in (Click, SyncRun):
                 model.objects.filter(time__lt=now() - timedelta(days=settings.RETENTION)).delete()
-            ChatTurn.objects.filter(time__lt=now() - timedelta(days=max(32,settings.RETENTION))).delete()
+            ChatTurn.objects.filter(
+                time__lt=now() - timedelta(days=max(32, settings.RETENTION))
+            ).delete()
             time.sleep(60)

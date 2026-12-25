@@ -1,6 +1,12 @@
 {% extends "admin/base_site.html" %}
 {% block content %}
-<p>{{provider}} · {% if active %}Доступен с согласия посетителя{% else %}Локальный режим{% endif %} · с {{month|date:"d.m.Y"}} · UTC</p>
+<p>{{provider}} · {% if active %}ИИ включён{% else %}Локальный режим{% endif %} · с {{month|date:"d.m.Y"}} · UTC</p>
+{% if config %}<form class="focus" method="post">{% csrf_token %}
+<div><label><input type="checkbox" name="ai_chat" {% if config.ai_chat %}checked{% endif %}> <strong>Подключить {{provider}} к роботу</strong></label>
+<div>После сохранения режим действует для всех посетителей. При отключении остаются локальные расчёты.</div>
+{% if not ready %}<div>Для работы ИИ проверьте AI_CHAT и ключи на сервере.</div>{% endif %}</div>
+<button type="submit" name="action" value="save_chat" class="button default">Сохранить</button>
+</form>{% endif %}
 <div class="module"><h2>Бюджет ИИ</h2>
 <table><tbody>
 <tr><th>Сегодня с резервом</th><td>{{daily|floatformat:4}} / {{day_max}} ₽</td></tr>

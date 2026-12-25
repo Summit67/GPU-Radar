@@ -30,7 +30,7 @@ def target(provider):
             m.referral_url(url)
         else:
             m.allowed(url)
-        if not m.referral_domain(provider,url):
+        if not m.referral_domain(provider, url):
             raise ValidationError("domain")
     except (ValueError, ValidationError):
         return None, False

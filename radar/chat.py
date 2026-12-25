@@ -63,8 +63,8 @@ def reply(data, visitor="internal"):
         )
 
     values = interpret.local(t)
-    opted = data.get("external") is True and interpret.enabled()
-    if opted and memory:
+    ai_on = interpret.enabled()
+    if ai_on and memory:
         state["recent_turns"] = memory
     simple = field and re.fullmatch(
         r"(?:давай |пусть |use )?\d+(?:[.,]\d+)?\s*(?:бит[аы]?|bits?|gb|гб|[bб]|часа?|ч|hours?)?[.!]?",
@@ -75,9 +75,9 @@ def reply(data, visitor="internal"):
         if task not in interpret.TASKS:
             raise ValueError
         values["task"] = task
-    elif opted and simple:
+    elif ai_on and simple:
         notice = tr("Уточнение учтено без обращения к ИИ", "Updated locally without an AI request")
-    elif opted:
+    elif ai_on:
         context = {k: v for k, v in state.items() if k not in ("dialog", "recent_turns")}
         context.update(asked=field, recent=memory)
         parsed = interpret.external(text, turn=turn, context=context, lang=lang)

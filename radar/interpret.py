@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.utils.timezone import now
 
 from . import meter
-from .models import ChatTurn
+from .models import ChatTurn, Config
 
 TASKS = {
     "tune": r"дообуч|fine[- ]?tun|lora",
@@ -89,6 +89,10 @@ def provider_name():
 
 
 def enabled():
+    return configured() and bool(Config.objects.values_list("ai_chat", flat=True).first())
+
+
+def configured():
     if yandex():
         return bool(
             os.getenv("YANDEX_API_KEY")

@@ -99,7 +99,7 @@
   try{
    const r=await fetch('/api/chat',{method:'POST',signal:controller.signal,
     headers:{'Content-Type':'application/json','X-CSRFToken':form.dataset.token},
-    body:JSON.stringify({lang,message,task,state,currency:bot.dataset.currency,external:!!document.getElementById('external')?.checked})})
+    body:JSON.stringify({lang,message,task,state,currency:bot.dataset.currency})})
    if(!r.ok)throw new Error(String(r.status))
    const answer=await r.json()
    if(pending!==controller)return

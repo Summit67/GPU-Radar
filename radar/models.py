@@ -477,6 +477,7 @@ class Info(Published):
 
 
 class Config(m.Model):
+    ai_chat = m.BooleanField("ИИ-консультант", default=False)
     owner = short(verbose_name="Владелец", blank=True)
     email = m.EmailField(verbose_name="Электронная почта", blank=True)
     ga = short(

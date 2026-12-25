@@ -89,6 +89,8 @@ for other in [m.Info]:
 
 @admin.register(m.Config)
 class SettingsAdmin(admin.ModelAdmin):
+    exclude = ("ai_chat",)
+
     def has_add_permission(self, r):
         return not m.Config.objects.exists() and super().has_add_permission(r)
 
@@ -193,6 +195,15 @@ def assistant_stats(request):
 
     if not request.user.is_superuser:
         return HttpResponseForbidden()
+    config = m.Config.objects.first()
+    if request.method == "POST":
+        if not config or request.POST.get("action") != "save_chat":
+            return HttpResponseForbidden()
+        config.ai_chat = request.POST.get("ai_chat") == "on"
+        config.save(update_fields=["ai_chat"])
+        admin.site._registry[m.Config].log_change(request, config, "Изменён режим ИИ-консультанта")
+        messages.success(request, "Настройки консультанта сохранены.")
+        return redirect(request.path)
     today = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
     month = today.replace(day=1)
     turns = m.ChatTurn.objects.filter(time__gte=month)
@@ -246,6 +257,8 @@ def assistant_stats(request):
             admin.site.each_context(request),
             title="Радар · ИИ-консультант",
             active=interpret.enabled(),
+            config=config,
+            ready=interpret.configured(),
             provider=interpret.provider_name(),
             daily=money(daily),
             day_max=money(meter.DAY),

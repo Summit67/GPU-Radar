@@ -337,14 +337,25 @@ class Integration(TestCase):
         c = Client(enforce_csrf_checks=True)
         self.assertEqual(c.post("/api/chat", "{}", content_type="application/json").status_code, 403)
 
-    @patch("radar.interpret.enabled", return_value=True)
+    @patch("radar.interpret.configured", return_value=True)
     @patch("radar.interpret.external", return_value={"task": "llm", "params": "7", "bits": "4"})
-    def test_chat_optin(self, api, enabled):
-        self.ask("help")
+    def test_admin_chat_switch(self, api, configured):
+        url = "/admin/assistant/"
+        self.client.force_login(self.user)
+        payload = {"action": "save_chat", "ai_chat": "on"}
+        self.assertEqual(self.client.post(url, payload).status_code, 403)
+        self.ask("help", external=True)
         api.assert_not_called()
-        self.assertIn("3.5 GB", self.ask("help", external=True)["message"])
+        self.user.is_superuser = True
+        self.user.save()
+        self.assertRedirects(self.client.post(url, payload), url)
+        for path in ["/ru", "/en"]:
+            self.assertNotContains(self.client.get(path), 'id="external"')
+        self.assertIn("3.5 GB", self.ask("help")["message"])
         api.assert_called_once()
-        self.assertEqual(api.call_args.args, ("help",))
+        self.assertRedirects(self.client.post(url, {"action": "save_chat"}), url)
+        self.ask("help", external=True)
+        api.assert_called_once()
 
     @patch.dict(
         "os.environ",
@@ -359,11 +370,14 @@ class Integration(TestCase):
         from . import interpret
 
         cache.clear()
+        m.Config.objects.update(ai_chat=True)
         self.assertTrue(interpret.enabled())
-        page = self.client.get("/ru")
-        self.assertContains(page, "Yandex AI Studio")
-        self.assertNotContains(page, "test-only")
-        self.ask("help")
+        for path in ("/ru", "/en"):
+            page = self.client.get(path)
+            self.assertNotContains(page, "Yandex AI Studio")
+            self.assertNotContains(page, "test-only")
+            self.assertContains(page, f"{path}/privacy")
+        self.ask("LLM", task="llm")
         connect.assert_not_called()
         response = connect.return_value.getresponse.return_value
         response.status = 200
@@ -393,6 +407,8 @@ class Integration(TestCase):
     @patch("radar.interpret.HTTPSConnection")
     def test_ai_budget_and_context(self, conn):
         from . import meter
+
+        m.Config.objects.update(ai_chat=True)
 
         response = conn.return_value.getresponse.return_value
         response.status = 200

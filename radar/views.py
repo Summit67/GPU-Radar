@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET
 from . import models as m
 from .calc import ENGINES, num, pick, rental, vram
 from .catalog import convert, filters, live, offers, recommend, target
-from .interpret import enabled, provider_name
+from .interpret import enabled
 
 titles = {
     "": "GPU Radar",
@@ -280,7 +280,6 @@ def page(r, lang, page="", slug=None):
         if page == "":
             template = "home.html"
             ctx["ai_available"] = enabled()
-            ctx["ai_provider"] = provider_name()
         elif page in classes:
             items = records(page)
             if slug:
@@ -409,4 +408,3 @@ def page(r, lang, page="", slug=None):
             "currency", currency, max_age=31536000, samesite="Lax", secure=settings.PROD
         )
     return response
-
