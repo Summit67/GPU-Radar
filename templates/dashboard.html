@@ -1,0 +1,20 @@
+{% extends 'admin/base_site.html' %}{% load panel %}
+{% block nav-sidebar %}{% endblock %}{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}<h1>Обзор сайта</h1>{% endblock %}
+{% block content %}
+{% summary as stats %}{% sections as menu %}
+<p class="hint">Переходы, доходы и сообщения с начала месяца по UTC</p>
+<div class="metrics">
+{% if stats.partners %}<a href="/admin/radar/affiliate/"><span>Партнёрские программы</span><strong>{{stats.partners.live}} из {{stats.partners.total}}</strong>подключено</a>{% endif %}
+{% if perms.radar.view_click %}<a href="/admin/radar/click/"><span>Партнёрские переходы</span><strong>{{stats.hits}}</strong>из всех разделов</a>{% endif %}
+{% if perms.radar.view_conversion %}<a href="/admin/radar/conversion/"><span>Подтверждённый доход</span><strong>{{stats.earnings|join:" · "|default:"—"}}</strong>по отчётам партнёров</a>{% endif %}
+{% if user.is_superuser %}<a href="/admin/assistant/"><span>ИИ-консультант</span><strong>{{stats.turns}}</strong>сообщений · с резервом {{stats.spent|floatformat:2}} ₽</a>{% endif %}
+{% if perms.radar.view_offer %}<a href="/admin/radar/offer/"><span>Актуальные тарифы</span><strong>{{stats.fresh}}</strong>опубликовано</a>{% endif %}</div>
+{% if stats.partners %}<section class="focus"><div><h2>Партнёрские ссылки</h2>Выберите провайдера, вставьте свою ссылку и подтвердите проверку. Можно сохранить черновик.</div><a class="cta" href="/admin/radar/affiliate/">Управлять ссылками →</a></section>{% endif %}
+<div class="groups">
+{% if user.is_superuser %}<section><h2>ИИ-консультант</h2><a href="/admin/assistant/">Расходы, лимиты и статистика <span>→</span></a><a href="/admin/radar/click/?q=%2Fchat">Переходы из чата <span>→</span></a></section>{% endif %}
+{% for title,links in menu %}<section><h2>{{title}}</h2>
+{% for link in links %}<a href="{{link.admin_url}}">{{link.name}} <span>→</span></a>{% endfor %}
+{% if title == "Мониторинг и обновления" and perms.radar.view_offer %}<a href="/admin/report/">Отчёты и импорт CSV <span>→</span></a>{% endif %}
+</section>{% endfor %}</div>
+{% endblock %}

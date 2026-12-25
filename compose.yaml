@@ -1,0 +1,38 @@
+name: gpu-radar
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_DB: radar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U radar"]
+      interval: 4s
+      retries: 20
+    restart: unless-stopped
+  web: &app
+    build: .
+    image: gpu-radar:local
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8077:8080"]
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed && waitress-serve --port=8080 radar.wsgi:application"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health/')"]
+      interval: 15s
+    restart: unless-stopped
+  worker:
+    <<: *app
+    ports: []
+    depends_on:
+      web: {condition: service_healthy}
+    command: python manage.py worker
+    healthcheck: {disable: true}
+volumes:
+  data:
+

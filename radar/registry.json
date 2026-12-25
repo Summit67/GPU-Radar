@@ -1,0 +1,93 @@
+[
+  [
+    "P0",
+    "Vast.ai",
+    "https://vast.ai",
+    "Marketplace GPU",
+    "https://docs.vast.ai/guides/reference/referral-program"
+  ],
+  [
+    "P0",
+    "RunPod",
+    "https://runpod.io",
+    "GPU Pods, Serverless",
+    "https://www.runpod.io/referral-and-affiliate-program"
+  ],
+  [
+    "P0",
+    "Novita AI",
+    "https://novita.ai",
+    "GPU, AI API",
+    "https://affiliates.novita.ai/"
+  ],
+  [
+    "P0",
+    "Cherry Servers",
+    "https://www.cherryservers.com",
+    "GPU и выделенные серверы",
+    "https://www.cherryservers.com/affiliate"
+  ],
+  [
+    "P0",
+    "Massed Compute",
+    "https://massedcompute.com",
+    "GPU Cloud",
+    "https://massedcompute.com/affiliate-program/"
+  ],
+  [
+    "P0",
+    "CloudGPU",
+    "https://cloudgpu.app",
+    "GPU, AI API",
+    "https://cloudgpu.app/affiliates"
+  ],
+  [
+    "P1",
+    "Selectel",
+    "https://selectel.ru",
+    "Облачные и выделенные GPU",
+    "https://selectel.ru/about/partners-programm/"
+  ],
+  [
+    "P1",
+    "Timeweb Cloud",
+    "https://timeweb.cloud",
+    "Облачные и выделенные GPU",
+    "https://timeweb.cloud/partners"
+  ],
+  [
+    "P1",
+    "Thunder Compute",
+    "https://www.thundercompute.one",
+    "GPU Cloud",
+    ""
+  ],
+  [
+    "P2",
+    "Hyperstack",
+    "https://www.hyperstack.cloud",
+    "GPU Cloud",
+    ""
+  ],
+  [
+    "P2",
+    "TensorDock",
+    "https://tensordock.com",
+    "GPU Cloud",
+    ""
+  ],
+  [
+    "P2",
+    "Lambda",
+    "https://lambda.ai",
+    "GPU Cloud",
+    ""
+  ],
+  [
+    "P2",
+    "GPU Mart",
+    "https://www.gpu-mart.com",
+    "GPU-серверы",
+    ""
+  ]
+]

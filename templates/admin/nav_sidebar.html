@@ -1,0 +1,7 @@
+{% load panel %}
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="Боковое меню"></button>
+<nav class="sticky" id="nav-sidebar" aria-label="Разделы">
+<input type="search" id="nav-filter" placeholder="Найти раздел" aria-label="Поиск по меню">
+{% sections as menu %}{% for title,links in menu %}<div class="module"><table><caption>{{title}}</caption><tbody>
+{% for link in links %}<tr class="model-{{link.object_name|lower}}{% if link.admin_url in request.path %} current-model{% endif %}"><th scope="row"><a href="{{link.admin_url}}">{{link.name}}</a></th></tr>{% endfor %}
+</tbody></table></div>{% endfor %}</nav>

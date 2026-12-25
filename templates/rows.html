@@ -1,0 +1,21 @@
+{% load display %}<div class="grid {% if page == 'compare' %}four{% endif %}">{% for x in rows %}
+<article class="card offer"><a href="{{base}}/providers/{{x.provider.slug}}">{{x.provider}}</a>
+<h3><a href="{{base}}/gpu/{{x.gpu.slug}}">{{x.count}} × {{x.gpu}}</a></h3>
+{% if x.stale %}<mark>{% if en %}Expired{% else %}Устарело{% endif %}</mark>{% endif %}{% if x.available == 'yes' and not x.stale %}{% if en %}Available{% else %}Доступно{% endif %}{% elif x.available == 'no' %}{% if en %}Unavailable{% else %}Недоступно{% endif %}{% else %}{% if en %}Availability unknown{% else %}Наличие неизвестно{% endif %}{% endif %}
+<h3>{% if x.cost != None %}{{x.cost|amount}} {{x.money}} / {% if x.monthly %}{% if en %}mo{% else %}мес.{% endif %}{% else %}{% if en %}h{% else %}ч{% endif %}{% endif %}{% else %}{% if en %}Unknown price{% else %}Цена неизвестна{% endif %}{% endif %}</h3>
+{% if x.best %}<b>{% if en %}Lowest in group{% else %}Минимум в группе{% endif %}</b>{% endif %}
+{% if x.money != currency %}<p>{% if en %}Rate unavailable, original currency{% else %}Курс недоступен, исходная цена{% endif %}</p>{% endif %}
+{% for fx in x.fx %}<a href="{{fx.source}}">{{fx.currency}} · {{fx.date}}</a>{% endfor %}
+{% if x.estimate != None %}<p>≈ {{x.estimate|amount}} {{x.money}} / {% if en %}period{% else %}за срок{% endif %}</p>{% endif %}
+<small>{{x.kind}} · {{x.price|amount|default:"—"}} {{x.currency}} / {{x.unit}}</small>
+<p>VRAM · {{x.gpu.vram}} GB × {{x.count}} = {{x.total}} GB<br>{% if en %}Separate memory{% else %}Раздельная память{% endif %}<br>CPU · {{x.cpu|default:"—"}} / RAM · {{x.ram|default:"—"}} GB<br>SSD/HDD · {{x.disk|default_if_none:"—"}} GB<br>{% if en %}Region{% else %}Регион{% endif %} · {{x.region|default:"—"}}<br>{% if en %}Payment{% else %}Оплата{% endif %} · {{x.payment|default:"—"}}</p>
+<p>{% if en %}Extras and terms{% else %}Доплаты и условия{% endif %} · {{x.body|default:"—"}}</p>
+<small>— {% if en %}unknown{% else %}нет данных{% endif %}</small><a href="{{x.source}}">{% if en %}Source{% else %}Источник{% endif %} · {{x.updated|date:"SHORT_DATETIME_FORMAT"}} UTC</a>
+{% if x.ready and not x.monthly %}<a class="pill" href="{{base}}/tools/rental-calculator?offer={{x.pk}}"><svg class="ic" aria-hidden="true"><use href="#calc"/></svg> {% if en %}Calculate{% else %}Рассчитать{% endif %}</a>{% endif %}
+{% if x.ready %}{% include 'out.html' with p=x.provider partner=x.partner offer=x %}{% endif %}
+<label class="check"><input type="checkbox" class="compare" value="{{x.pk}}" {% if page == 'compare' %}checked{% endif %}>{% if en %}Compare{% else %}В сравнении{% endif %}</label></article>
+{% empty %}<div class="card empty"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#layers"/></svg></span><div><strong>{% if en %}No verified offers for these criteria{% else %}Нет проверенных предложений по этим условиям{% endif %}</strong><p>{% if en %}Enter a provider rate to estimate your costs.{% else %}Рассчитайте стоимость по тарифу провайдера вручную.{% endif %}</p></div><a class="pill" href="{{base}}/tools/rental-calculator"><svg class="ic" aria-hidden="true"><use href="#calc"/></svg> {% if en %}Rental calculator{% else %}Калькулятор аренды{% endif %} <svg class="ic" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+{% endfor %}</div>
+{% if rows %}<a id="tray" hidden class="primary" href="{{base}}/compare">{% if en %}Compare{% else %}Сравнить{% endif %} <span></span> <svg class="ic" aria-hidden="true"><use href="#arrow"/></svg></a>{% endif %}
+
+

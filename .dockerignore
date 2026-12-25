@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+*.sqlite3*
+*.dump
+__pycache__
+*.log
+*.png
+.*cache
+staticfiles
+backups
+GPU-Radar.zip

@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>{{provider}} · {% if active %}Доступен с согласия посетителя{% else %}Локальный режим{% endif %} · с {{month|date:"d.m.Y"}} · UTC</p>
+<div class="module"><h2>Бюджет ИИ</h2>
+<table><tbody>
+<tr><th>Сегодня с резервом</th><td>{{daily|floatformat:4}} / {{day_max}} ₽</td></tr>
+<tr><th>Месяц с резервом</th><td>{{monthly|floatformat:4}} / {{month_max}} ₽</td></tr>
+<tr><th>Оценка по токенам</th><td>{{estimate|floatformat:4}} ₽</td></tr>
+<tr><th>Резерв без данных о токенах</th><td>{{held|floatformat:4}} ₽</td></tr>
+</tbody></table>
+<p>До {{limit}} запросов к ИИ с одного IP в сутки. Если резерва недостаточно, работает локальный расчёт. Фактические списания проверяйте в Yandex Cloud Billing.</p></div>
+<div class="module"><h2>С начала месяца</h2><table>{% for name,value in metrics %}<tr><th>{{name}}</th><td>{{value}}</td></tr>{% endfor %}</table></div>
+{% for title,rows in groups %}<div class="module"><h2>{{title}} · по числу сообщений</h2><table>
+{% for name,n in rows %}<tr><th>{{name}}</th><td>{{n}}</td></tr>{% empty %}<tr><td>Пока нет данных</td></tr>{% endfor %}
+</table></div>{% endfor %}
+{% endblock %}

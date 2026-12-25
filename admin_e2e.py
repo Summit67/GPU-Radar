@@ -1,0 +1,55 @@
+"""Run with python manage.py test admin_e2e (isolated test DB, Chrome)."""
+
+import secrets
+
+from django.contrib.auth.models import User
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.core.management import call_command
+from playwright.sync_api import sync_playwright
+
+
+class PanelBrowser(StaticLiveServerTestCase):
+    def test_navigation(self):
+        call_command("seed")
+        password = secrets.token_urlsafe()
+        User.objects.create_superuser(username="demo", password=password)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome")
+            page = browser.new_page(viewport={"width": 1366, "height": 920})
+            page.set_default_timeout(6000)
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(self.live_server_url + "/admin/")
+            page.fill("#id_username", "demo")
+            page.fill("#id_password", password)
+            page.click('[type="submit"]')
+            page.wait_for_selector(".cta")
+            page.screenshot(path="panel.png")
+            page.click(".cta")
+            page.wait_for_selector("#result_list")
+            page.screenshot(path="partners.png")
+            page.locator("#result_list").get_by_text("RunPod", exact=True).click()
+            page.wait_for_selector("#id_target")
+            page.screenshot(path="partnerform.png")
+            self.assertIn("12%", page.inner_text(".terms-grid"))
+            edit_url = page.url
+            page.fill("#id_target", "https://console.runpod.io/?test=1")
+            page.check("#id_approved")
+            page.click('[name="_save"]')
+            page.wait_for_selector(".status.live")
+            page.goto(edit_url)
+            self.assertIn("Подключена", page.inner_text(".focus"))
+            self.assertIn("12%", page.inner_text(".terms-grid"))
+            for path in [
+                page.url,
+                self.live_server_url + "/admin/radar/affiliate/",
+                self.live_server_url + "/admin/",
+                self.live_server_url + "/admin/assistant/",
+            ]:
+                page.set_viewport_size({"width": 375, "height": 844})
+                page.goto(path)
+                print(path, page.evaluate("document.documentElement.scrollWidth"))
+                page.screenshot(path="mobile" + path.split("/")[-2] + ".png")
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+            self.assertFalse(errors, errors)
+            browser.close()

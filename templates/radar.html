@@ -1,0 +1,46 @@
+<div id="radar" aria-hidden="true">
+  <svg viewBox="-240 -240 480 480" width="480" height="480" fill="none">
+    <defs>
+      <radialGradient id="halo">
+        <stop stop-color="#4bf2bc" stop-opacity=".23"/>
+        <stop offset="1" stop-color="#655ee2" stop-opacity="0"/>
+      </radialGradient>
+      <g id="contact" stroke="currentColor">
+        <circle r="14" opacity=".4"/>
+        <path fill="currentColor" stroke="none" d="M-3-6h6v3h3v6h-3v3h-6V3h-3v-6h3z"/>
+        <rect x="-2" y="-2" width="4" height="4" fill="white" stroke="none"/>
+      </g>
+      <g id="pins" fill="#a69ded">
+        <path d="M-39-52v-13h6v13m12 0v-13h6v13m12 0v-13h6v13m12 0v-13h6v13m12 0v-13h6v13"/>
+      </g>
+    </defs>
+    <circle r="215" fill="url(#halo)"/>
+    <g stroke="#b1a6ff" stroke-width="1.5">
+      <circle r="204" opacity=".36"/>
+      <circle r="152" opacity=".48" stroke-dasharray="4 7"/>
+      <circle r="101" opacity=".36"/>
+      <path d="M-219 0h438M0-219v438" opacity=".26" stroke-dasharray="3 7"/>
+      <circle r="214" stroke-width="5" opacity=".46" pathLength="360" stroke-dasharray=".4 4.6"/>
+    </g>
+    <g stroke="#82ebd3" stroke-width="3" opacity=".8">
+      <circle r="204" pathLength="360" stroke-dasharray="18 72" transform="rotate(-9)"/>
+      <path d="M0-222v14M0 222v-14M-222 0h14M222 0h-14"/>
+    </g>
+    <g color="#74ffd2">
+      <use href="#contact" x="123" y="-89"/><use href="#contact" x="-141" y="-57"/>
+      <use href="#contact" x="-64" y="78"/>
+    </g>
+    <g color="#c9b3ff">
+      <use href="#contact" x="99" y="115"/><use href="#contact" x="-41" y="-148"/>
+    </g>
+  </svg>
+  <div class="sweep"></div>
+  <svg class="die" width="144" height="144" viewBox="-72 -72 144 144">
+    <use href="#pins"/><use href="#pins" transform="rotate(90)"/>
+    <use href="#pins" transform="rotate(180)"/><use href="#pins" transform="rotate(270)"/>
+    <path fill="#181a3b" stroke="#72f4cf" stroke-width="4" d="M-44-52H44V-44H52V44H44V52H-44V44H-52V-44H-44Z"/>
+    <path fill="#273058" stroke="#766ccc" stroke-width="3" d="M-39-39H39V39H-39Z"/>
+    <path fill="#77ffce" fill-rule="evenodd" d="M-33-14h18v6h-12V8h6V2h-4v-5h10v17h-18zM-9-14H9V3H-3V14H-9ZM-3-8v6h6v-6ZM15-14h6V8h6v-22h6v28H15Z"/>
+    <path fill="#968ceb" d="M-33-33h5v5h-5zM28 28h5v5h-5z"/>
+  </svg>
+</div>

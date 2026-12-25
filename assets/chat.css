@@ -1,0 +1,68 @@
+body[data-page=""] #landscape:after{background:linear-gradient(#10102b21,#100f2d4a 40%,#0e0d2880)}
+:root[data-theme=light] body[data-page=""] #landscape:after{background:linear-gradient(#ecf8ff38,#fcffff42 55%,#edfaffab)}
+.assistant{max-width:808px;text-align:center;padding:clamp(22px,4vh,52px) 0 40px;min-height:calc(100svh - 74px)}
+.welcome{margin-bottom:27px}
+.robot{display:block;margin:auto;width:166px;filter:drop-shadow(0 8px 16px #665cf55c);overflow:visible}
+.pupils{transform-origin:34px 22px}
+@media(prefers-reduced-motion:no-preference){
+ .floating{animation:hoverbot 4s ease-in-out infinite}
+ .pupils{animation:blink 5.2s infinite}
+ .assistant.waiting .robot{animation:scan 1s ease-in-out infinite alternate}
+ .assistant.solved .floating{animation:bounce .55s ease-out}
+}
+@keyframes hoverbot{50%{transform:translateY(-2px)}}
+@keyframes blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.1)}}
+@keyframes scan{to{filter:drop-shadow(0 0 15px var(--accent))}}
+@keyframes bounce{50%{transform:translateY(-6px)}}
+.assistant h1{font-size:clamp(33px,4vw,54px);margin:12px 0 14px;letter-spacing:-.04em}
+.welcome p{font-size:18px;color:var(--ink);max-width:570px;line-height:1.5;margin:auto;text-wrap:balance;text-shadow:0 1px 5px var(--bg)}
+#composer{padding:17px 18px 15px;border:2px solid #7775a7;background:var(--surface);border-radius:17px;box-shadow:0 7px 0 #08071850,0 12px 32px #08072925;text-align:left}
+#composer:focus-within{border-color:var(--accent)}
+#composer textarea{display:block;width:100%;resize:none;background:transparent;color:var(--ink);border:0;outline:none;font:17px/1.5 "Segoe UI",Arial,sans-serif;padding:1px 3px;min-height:54px;max-height:180px}
+#composer textarea::placeholder{color:var(--secondary)}
+.controls{display:flex;align-items:center;gap:12px;margin-top:5px}
+.controls .primary{margin-left:auto;border-radius:9px;min-height:40px;padding:9px 16px}
+.local-note{font-size:13px;color:var(--secondary)}.dialogue .local-note{display:none}
+#restart{color:var(--secondary);font-size:14px}
+.controls .check{font-size:12px}
+#starter h2{font-size:16px;letter-spacing:0;display:flex;align-items:center;gap:16px;margin:32px 0 18px;text-shadow:0 1px 4px var(--bg)}
+#starter h2:before,#starter h2:after{content:"";height:1px;background:currentColor;opacity:.32;flex:1}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.task-choice{display:flex;align-items:center;gap:12px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:11px;text-align:left;font-weight:600;box-shadow:0 4px 0 var(--shadow);line-height:1.25}
+.task-choice img{image-rendering:pixelated}
+.task-choice svg{margin-left:auto;width:15px;color:var(--secondary)}
+.task-choice:hover{border-color:var(--accent);background:var(--raised)}
+.dialogue .welcome{display:flex;align-items:center;text-align:left;gap:15px;margin-bottom:12px}
+.dialogue h1{font-size:23px;margin:0}
+.dialogue .robot{width:76px;margin:0}
+.dialogue .welcome p{display:none}
+#thread{max-height:50svh;overflow:auto;text-align:left;padding:10px 4px;scrollbar-width:thin}
+.bubble{width:fit-content;max-width:94%;background:var(--surface);border:1px solid var(--line);padding:14px 18px;border-radius:15px 15px 15px 2px;margin-bottom:13px;white-space:pre-line;font-size:16px}
+.mine{margin-left:auto;background:var(--raised);border-radius:15px 15px 2px 15px}
+.answers{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.answers button,.answers a{background:var(--raised);border:1px solid var(--line);color:var(--accent);padding:9px 12px;font-weight:600;border-radius:8px;font-size:14px;text-align:left}
+.answers button:hover,.answers a:hover{border-color:var(--accent)}
+#thread small{display:block;margin-top:8px}
+:root[data-theme=light] #composer{border-color:#8cb2ca;box-shadow:0 6px 0 #38558f25}
+:root[data-theme=light] #composer:focus-within{border-color:var(--accent)}
+@media(max-width:800px){
+.choices{grid-template-columns:repeat(2,1fr)}
+.task-choice{padding:12px;gap:9px}
+}
+@media(max-width:560px){
+.assistant{padding-top:22px}
+.robot{width:120px}
+.assistant h1{font-size:clamp(24px,7.5vw,34px);margin:10px 0}
+.welcome{margin-bottom:18px}.welcome p{font-size:15px}
+#composer{padding:12px}#composer textarea{font-size:16px}
+.task-choice{font-size:13px;gap:8px;padding:11px 9px;min-height:58px}
+.task-choice img{width:26px;height:26px}.task-choice svg{display:none}
+.choices{gap:10px}
+#starter h2{margin:24px 0 13px;font-size:15px}
+.dialogue h1{font-size:19px}.dialogue .robot{width:54px}
+.bubble{font-size:15px;padding:12px}
+.controls{flex-wrap:wrap}.controls .check{order:-1;width:100%}
+}
+
+
+body:has(.assistant) footer{margin-top:0}

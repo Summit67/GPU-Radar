@@ -1,0 +1,44 @@
+<!doctype html><html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page %}{{title}} · GPU Radar{% else %}GPU Radar — {% if en %}Find and compare cloud GPUs{% else %}Подбор и сравнение облачных GPU{% endif %}{% endif %}</title>
+<meta name="description" content="{{description|default:title}} — {% if en %}GPU selection, memory estimates and rental costs{% else %}подбор GPU, расчёт памяти и стоимости аренды{% endif %}">
+<meta property="og:title" content="{{title}}"><meta property="og:type" content="website"><meta property="og:url" content="{{site}}{{base}}{{path}}">
+<link rel="canonical" href="{{site}}{{base}}{{path}}"><link rel="alternate" hreflang="ru" href="{{site}}/ru{{path}}"><link rel="alternate" hreflang="en" href="{{site}}/en{{path}}">
+{% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}<script type="application/ld+json">{{ schema|safe }}</script>
+<link rel="icon" href="/static/pixel.svg"><link rel="preload" as="font" crossorigin href="/static/PixelifySans.ttf"><link rel="stylesheet" href="/static/site.css?v=8"><link rel="stylesheet" href="/static/arcade.css?v=9">{% if not page %}<link rel="stylesheet" href="/static/chat.css">{% endif %}<script>try{document.documentElement.dataset.theme=localStorage.theme||'dark'}catch{}</script><script defer src="/static/sky.js?v=11"></script><script defer src="/static/app.js?v=8"></script></head>
+<body data-lang="{{lang}}" data-ga="{{config.ga}}" data-ym="{{config.metrika}}" data-page="{{page}}">{% include "icons.html" %}
+<div id="landscape" aria-hidden="true"><canvas id="sky"></canvas><canvas id="mountains"></canvas><canvas id="foothills"></canvas></div>
+<header><div class="wrap bar"><a class="brand" href="{{base}}"><img src="/static/pixel.svg" width="34" height="34" alt="">GPU<span>Radar</span></a>
+<nav id="nav"><a href="{{base}}/providers">{% if en %}Providers{% else %}Провайдеры{% endif %}</a><a href="{{base}}/guides">{% if en %}Guides{% else %}Гайды{% endif %}</a></nav>
+<div class="prefs"><a href="{{alt}}" aria-label="{% if en %}Русский{% else %}English{% endif %}"><svg class="ic" aria-hidden="true"><use href="#globe"/></svg> {{lang|upper}}</a>
+<details><summary>{{currency}} <svg class="ic" aria-hidden="true"><use href="#down"/></svg></summary><div class="drop">{% for c in currencies %}<a href="{% querystring cur=c %}">{{c}}</a>{% endfor %}</div></details>
+<button id="theme" aria-label="{% if en %}Toggle theme{% else %}Сменить тему{% endif %}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use class="to-day" href="#sun"/><path class="to-night" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button><button id="menu" aria-expanded="false" aria-controls="nav" aria-label="{% if en %}Menu{% else %}Меню{% endif %}"><svg class="ic" aria-hidden="true"><use href="#menu-icon"/></svg></button></div>
+</div></header>
+<main>{% if page %}<div class="wrap inner"><a class="crumb" href="{{base}}">{% if en %}Home{% else %}Главная{% endif %}</a> / {% if item %}<a class="crumb" href="{{base}}/{{page}}">{% if en %}Catalog{% else %}Каталог{% endif %}</a> / {% endif %}{{title}}<h1>{{title}}</h1>
+{% if error %}<p role="alert">{% if en %}Check input and allowed range{% else %}Проверьте ввод и допустимый диапазон{% endif %} · {{error}}</p>{% endif %}{% endif %}
+{% block body %}{% endblock %}{% if page %}</div>{% endif %}</main>
+<footer><div class="wrap"><details class="more-tools">
+<summary>{% if en %}Tools and catalogs{% else %}Инструменты и каталоги{% endif %} <svg class="ic" aria-hidden="true"><use href="#down"/></svg></summary>
+<div><a href="{{base}}/offers">{% if en %}Rental prices{% else %}Цены на аренду{% endif %}</a>
+<a href="{{base}}/tools/rental-calculator">{% if en %}Rental calculator{% else %}Калькулятор аренды{% endif %}</a>
+<a href="{{base}}/tools/vram-calculator">{% if en %}VRAM calculator{% else %}Расчёт VRAM{% endif %}</a>
+<a href="{{base}}/tools/gpu-advisor">{% if en %}GPU advisor{% else %}Подбор GPU{% endif %}</a>
+<a href="{{base}}/gpu">{% if en %}GPU catalog{% else %}Каталог GPU{% endif %}</a>
+<a href="{{base}}/models">{% if en %}AI models{% else %}AI-модели{% endif %}</a>
+<a href="{{base}}/compare">{% if en %}Compare{% else %}Сравнение{% endif %}</a>{% if hasdeals %}<a href="{{base}}/deals">{% if en %}Deals{% else %}Акции{% endif %}</a>{% endif %}</div></details><div class="line"><b>GPU Radar</b><a href="{{base}}/about">{% if en %}About{% else %}О проекте{% endif %}</a><a href="{{base}}/contact">{% if en %}Contact{% else %}Контакты{% endif %}</a><a href="{{base}}/privacy">{% if en %}Privacy{% else %}Конфиденциальность{% endif %}</a><a href="{{base}}/terms">{% if en %}Terms{% else %}Условия{% endif %}</a><a href="{{base}}/affiliate-disclosure">{% if en %}Affiliate disclosure{% else %}Партнёрские ссылки{% endif %}</a>{% if config.ga or config.metrika %}<button id="cookies">Cookies</button>{% endif %}</div>
+<p>{% if en %}We may earn commissions from referrals and purchases. This does not affect offer rankings.{% else %}Мы можем получать комиссию за переходы и покупки. Это не влияет на порядок предложений.{% endif %}</p></div></footer>
+<aside id="consent" hidden>{% if en %}Allow external site usage analytics?{% else %}Разрешить внешнюю аналитику использования сайта?{% endif %} <button value="yes">{% if en %}Allow{% else %}Разрешить{% endif %}</button><button value="no">{% if en %}Reject{% else %}Отклонить{% endif %}</button></aside>
+</body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

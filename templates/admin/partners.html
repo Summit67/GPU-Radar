@@ -1,0 +1,18 @@
+{% extends 'admin/change_list.html' %}
+{% block content_title %}<h1>Партнёрские программы</h1>{% endblock %}
+{% block content %}
+<div class="metrics compact">
+<a href="?"><span>Провайдеры</span><strong>{{totals.total}}</strong></a>
+<a href="?connection=live"><span>Подключены</span><strong>{{totals.live}}</strong></a>
+<a href="?connection=empty"><span>Без ссылки</span><strong>{{totals.empty}}</strong></a>
+<a href="?connection=draft"><span>Не включены</span><strong>{{totals.draft}}</strong></a>
+<a href="?connection=expired"><span>Истёк срок</span><strong>{{totals.expired}}</strong></a>
+{% if totals.check %}<a href="?connection=check"><span>Нужна проверка</span><strong>{{totals.check}}</strong></a>{% endif %}
+{% if totals.hidden %}<a href="?connection=hidden"><span>Скрыты</span><strong>{{totals.hidden}}</strong></a>{% endif %}
+</div>
+<p class="hint">Нажмите на провайдера, чтобы посмотреть условия и вставить личную ссылку. Стрелка ↗ открывает сайт партнёра.</p>
+<nav class="paylinks"><a href="?payout=cash">Денежные выплаты</a><a href="?payout=conditional">Деньги при выполнении условий</a><a href="?payout=credits">Бонусы</a><a href="?payout=unknown">Уточнить выплаты</a></nav>
+<p class="hint accounting">С начала месяца по UTC учитываются только партнёрские переходы и подтверждённые начисления. Прочерк означает, что начислений нет.</p>
+{% if missing and has_add_permission %}<p class="focus">Без карточки программы {% for p in missing %}<a href="add/?provider={{p.pk}}">+ {{p.name}}</a>{% endfor %}</p>{% endif %}
+{{block.super}}{% endblock %}
+{% block object-tools %}{% if missing %}{{block.super}}{% endif %}{% endblock %}

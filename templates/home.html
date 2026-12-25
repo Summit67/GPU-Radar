@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block body %}
+
+<script src="/static/chat.js" defer></script>
+<div class="wrap assistant" id="assistant" data-base="{{base}}" data-currency="{{currency}}">
+ <div class="welcome">
+ {% include "robot.html" %}
+ <div><h1>{% if en %}Find the right <em>GPU</em>{% else %}Подберём <em>GPU</em> для вас{% endif %}</h1>
+ <p>{% if en %}Describe your project. I’ll estimate memory and rental costs and look for offers.{% else %}Расскажите о задаче. Я оценю память, рассчитаю стоимость и подберу варианты аренды.{% endif %}</p></div>
+ </div>
+ <div id="thread" role="log" aria-live="polite" hidden></div>
+ <form id="composer" data-token="{{csrf_token}}" action="{{base}}/offers">
+ 
+ <textarea rows="2" maxlength="600" name="q" aria-label="{% if en %}Ask about GPUs{% else %}Вопрос о GPU{% endif %}" required placeholder="{% if en %}I want to run Llama 8B for 2 hours a day…{% else %}Хочу запустить Llama 8B на 2 часа в день…{% endif %}"></textarea>
+ <div class="controls">
+ <span class="local-note">{% if not ai_available %}{% if en %}Local calculator{% else %}Локальный расчёт{% endif %}{% endif %}</span><button type="button" id="restart" hidden>↺ {% if en %}Start over{% else %}Начать заново{% endif %}</button>
+ {% if ai_available %}<label class="check"><input type="checkbox" id="external">{% if en %}Use {{ai_provider}} · share my message and chat context{% else %}Подключить {{ai_provider}} · передать сообщение и контекст диалога{% endif %}</label>{% endif %}
+ <button type="submit" class="primary">{% if en %}Send{% else %}Отправить{% endif %}<svg class="ic" aria-hidden="true"><use href="#arrow"/></svg></button>
+ </div></form>
+ <div id="starter"><h2>{% if en %}Or choose a task{% else %}Или выберите задачу{% endif %}</h2>
+ <div class="choices">{% for task in tasks %}<a href="{{base}}/tools/gpu-advisor?task={{task}}" class="task-choice" data-task="{{task}}"><img src="/static/{{task}}.svg" alt="" width="32" height="32">{% if task == 'llm' %}{% if en %}Run a chatbot{% else %}Запустить чат-бота{% endif %}{% elif task == 'image' %}{% if en %}Create images{% else %}Создать картинки{% endif %}{% elif task == 'video' %}{% if en %}Generate video{% else %}Создать видео{% endif %}{% elif task == 'train' %}{% if en %}Train a model{% else %}Обучить модель{% endif %}{% elif task == 'render' %}{% if en %}Render in 3D{% else %}3D-рендеринг{% endif %}{% else %}{% if en %}Fine-tune{% else %}Дообучить модель{% endif %}{% endif %}<svg class="ic"><use href="#up"/></svg></a>{% endfor %}</div></div>
+</div>
+{% endblock %}

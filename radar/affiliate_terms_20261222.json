@@ -1,0 +1,127 @@
+{
+  "novita-ai": {
+    "program": "https://affiliates.novita.ai/programs/model-api/tos/",
+    "signup": "https://affiliates.novita.ai/",
+    "payout": "cash",
+    "commission": "10%",
+    "minimum_payout": "5 USD",
+    "methods": "PayPal, банковский перевод",
+    "duration": "180 дней с регистрации клиента",
+    "conditions": "Зарегистрируйтесь в партнёрском кабинете. Учитывается фактическое платное использование API моделей, Agent Sandbox, GPU Instances и Serverless GPUs. Bare Metal, бонусы и само пополнение баланса не учитываются. Расчёт поквартально, остаток ниже порога переносится.",
+    "reviewed": "2026-12-22"
+  },
+  "cherry-servers": {
+    "program": "https://www.cherryservers.com/affiliate",
+    "signup": "https://portal.cherryservers.com/#/affiliate",
+    "payout": "cash",
+    "commission": "10%",
+    "minimum_payout": "50 EUR",
+    "methods": "PayPal, SEPA. Возможность выплаты в криптовалюте уточните в кабинете.",
+    "duration": "Пока клиент оплачивает услуги",
+    "conditions": "В профиле выберите Affiliate → Register. Укажите реквизиты и дождитесь одобрения. Комиссия за первые и повторные платежи за собственные услуги. Подтверждение через 30 дней. Привязка по последнему клику, срок cookie 90 дней.",
+    "reviewed": "2026-12-22"
+  },
+  "gpu-mart": {
+    "program": "https://www.databasemart.com/affiliate",
+    "signup": "https://console.databasemart.com/affiliate",
+    "payout": "cash",
+    "commission": "10 USD или 20%",
+    "minimum_payout": "50 USD",
+    "methods": "PayPal, Payoneer, карта",
+    "duration": "Однократно за подходящий заказ",
+    "conditions": "В кабинете Database Mart выберите Affiliate → Join Affiliate Program. Учитываются GPU Server и GPU VPS после 40 и более дней активности. Для процентной схемы максимум 1 000 USD за заказ, без доплат за оборудование, ОС и ПО. Сверьте ставку в кабинете и используйте ссылку для GPU, которую он выдаст.",
+    "reviewed": "2026-12-22"
+  },
+  "cloudgpu": {
+    "program": "https://cloudgpu.app/affiliates",
+    "signup": "https://affiliates.creem.io/join/cloudgpu-affiliates",
+    "payout": "cash",
+    "commission": "8% по умолчанию",
+    "minimum_payout": "Уточнить в Creem",
+    "methods": "Через Creem · банк или криптокошелёк, зависит от страны",
+    "duration": "Срок повторных начислений уточнить",
+    "conditions": "Выберите Join on Creem. Срок привязки клика 180 дней. Список покупок, повторные выплаты, возвраты и доступные методы проверьте в Creem. Обычные реферальные бонусы CloudGPU на баланс — отдельная программа.",
+    "reviewed": "2026-12-22"
+  },
+  "timeweb-cloud": {
+    "program": "https://timeweb.cloud/partners",
+    "signup": "https://timeweb.cloud/partners",
+    "payout": "cash",
+    "commission": "От 10%",
+    "minimum_payout": "Уточнить в кабинете",
+    "methods": "Банковский счёт или баланс аккаунта",
+    "duration": "Весь срок сотрудничества с клиентом",
+    "conditions": "В разделе «Агентам» нажмите «Стать партнёром». Ставка зависит от условий программы. Заявленный срок выплаты — следующий рабочий день после запроса. До публикации уточните у менеджера, какие именно GPU-тарифы участвуют.",
+    "reviewed": "2026-12-22"
+  },
+  "selectel": {
+    "program": "https://docs.selectel.ru/balance-and-payments/partner-program/about-partner-program/",
+    "signup": "https://my.selectel.ru/",
+    "payout": "cash",
+    "commission": "10–15%",
+    "minimum_payout": "10 000 ₽ на счёт",
+    "methods": "Расчётный счёт или баланс аккаунта",
+    "duration": "Пока реферал оплачивает услуги",
+    "conditions": "Биллинг → Партнёрская программа → Стать участником. Нужна проверка документов. До 1 млн ₽ расходов реферала в месяц включительно — 10%, свыше — 15%. Начисление до 15-го числа следующего месяца. Скидки, бонусы и ряд услуг исключены. Проверьте конкретный GPU-тариф. Для физлиц порог вывода указан до удержания НДФЛ.",
+    "reviewed": "2026-12-22"
+  },
+  "vastai": {
+    "program": "https://docs.vast.ai/guides/reference/referral-program",
+    "signup": "https://cloud.vast.ai/account/",
+    "payout": "conditional",
+    "commission": "3% кредитами · до 2,25% деньгами",
+    "minimum_payout": "Проверить в кабинете",
+    "methods": "Stripe Connect, PayPal, Wise",
+    "duration": "За всё время использования аккаунта клиента",
+    "conditions": "Для вывода используйте отдельный реферальный аккаунт без истории аренды и хостинга. Несколько реферальных аккаунтов запрещены. Settings → Referral Link. Вывести можно до 75% начисленных кредитов. Действуют ограничения на платную рекламу бренда.",
+    "reviewed": "2026-12-22"
+  },
+  "runpod": {
+    "program": "https://www.runpod.io/referral-and-affiliate-program",
+    "signup": "https://console.runpod.io/user/referrals",
+    "payout": "conditional",
+    "commission": "3–5% кредитами → 12%",
+    "minimum_payout": "Порог вывода не указан",
+    "methods": "После одобрения — деньги или кредиты. Реквизиты уточнить в кабинете.",
+    "duration": "Первые 6 месяцев клиента",
+    "conditions": "Начните в Referrals. Обычная программа даёт 3% за Pods и 5% за Serverless в кредитах. Для приглашения в Affiliate нужны 25 клиентов, потративших минимум 10 USD каждый. Только после получения статуса доступен денежный вариант. Используйте фактическую ссылку из кабинета.",
+    "reviewed": "2026-12-22"
+  },
+  "massed-compute": {
+    "program": "https://massedcompute.com/affiliate-program/",
+    "signup": "https://massedcompute.com/contact/",
+    "payout": "unknown",
+    "commission": "До 10% по заявке",
+    "minimum_payout": "Уточнить у менеджера",
+    "methods": "Денежный вывод не подтверждён",
+    "duration": "Согласовать индивидуально",
+    "conditions": "Через Apply to partner опишите GPU Radar и аудиторию. Запросите условия Approved affiliate, порядок выплат и персональную ссылку. Обычная самостоятельная регистрация даёт только 3% на внутренний баланс.",
+    "reviewed": "2026-12-22"
+  },
+  "thunder-compute": {
+    "program": "https://www.thundercompute.com/referral",
+    "signup": "https://www.thundercompute.com/referral",
+    "payout": "credits",
+    "commission": "3% кредитами",
+    "minimum_payout": "Денежный вывод не подтверждён",
+    "methods": "Бонусы на баланс Thunder Compute",
+    "duration": "Весь срок использования клиентом",
+    "conditions": "На странице нажмите Start referring. После 25 платящих клиентов можно запросить статус Affiliate. Условия денежных выплат не опубликованы. Проверьте, что ваш кабинет относится к домену thundercompute.com.",
+    "reviewed": "2026-12-22"
+  },
+  "lambda": {
+    "payout": "unknown",
+    "conditions": "Публичная программа денежных выплат за привлечение арендаторов GPU не подтверждена. Запросите у провайдера официальные условия и ссылку на регистрацию. До подтверждения оставьте программу выключенной.",
+    "reviewed": "2026-12-22"
+  },
+  "tensordock": {
+    "payout": "unknown",
+    "conditions": "Публичная программа денежных выплат за привлечение арендаторов GPU не подтверждена. Запросите у провайдера официальные условия и ссылку на регистрацию. До подтверждения оставьте программу выключенной.",
+    "reviewed": "2026-12-22"
+  },
+  "hyperstack": {
+    "payout": "unknown",
+    "conditions": "Публичная программа денежных выплат за привлечение арендаторов GPU не подтверждена. Запросите у провайдера официальные условия и ссылку на регистрацию. До подтверждения оставьте программу выключенной.",
+    "reviewed": "2026-12-22"
+  }
+}

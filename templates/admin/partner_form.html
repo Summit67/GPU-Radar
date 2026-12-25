@@ -1,0 +1,28 @@
+{% extends "admin/change_form.html" %}
+{% block content_subtitle %}{% endblock %}
+{% block content_title %}<h1>{% if original %}{{original.provider}} · Партнёрская программа{% else %}Новая партнёрская программа{% endif %}</h1>{% endblock %}
+{% block form_top %}
+{% if current %}
+<section class="focus">
+<div><span class="status {{code}}">{{current}}</span>
+{% if code == "live" %}Сайт и робот используют вашу ссылку.
+{% elif code == "empty" and original.signup %}Получите персональную ссылку в кабинете партнёра.
+{% elif code == "empty" %}Регистрация не подтверждена.
+{% elif code == "draft" %}Проверьте данные и включите ссылку.
+{% elif code == "expired" %}Проверьте срок действия в разделе «Дополнительно».
+{% elif code == "hidden" %}Провайдер не опубликован.
+{% else %}Проверьте подтверждение и домен ссылки.{% endif %}</div>
+{% if original.program %}<a href="{{original.program}}" target="_blank" rel="noopener noreferrer">Условия ↗</a>{% endif %}
+{% if original.signup %}<a class="cta" href="{{original.signup}}" target="_blank" rel="noopener noreferrer">{{join_label}} ↗</a>{% endif %}
+</section>
+{% if original.commission %}<div class="terms-grid">
+<div>Комиссия<b>{{original.commission}}</b></div>
+<div>Минимальная выплата<b>{{original.minimum_payout|default:"Уточнить"}}</b></div>
+<div>Способы выплаты<b>{{original.methods|default:"Уточнить"}}</b></div>
+<div>Период начислений<b>{{original.duration|default:"Уточнить"}}</b></div>
+</div>{% endif %}
+<p class="hint">{{original.conditions|linebreaksbr}}</p>
+{% if original.reviewed %}<p class="hint">Сведения проверены {{original.reviewed|date:"d.m.Y"}}. Сверьте условия и доступность вывода для своей страны в кабинете.</p>{% endif %}
+{% endif %}
+<p class="hint">Чтобы сохранить черновик, оставьте ссылку выключенной. Для подключения вставьте личную ссылку, отметьте галочку и сохраните.</p>
+{% endblock %}

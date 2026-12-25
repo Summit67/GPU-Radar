@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}{% block content %}
+<p>Опубликовано в пределах срока — {{fresh}} · Просрочено — {{old}} · Ошибки CSV — {{errors}}</p>
+<h2>Импорт предложений</h2><p>UTF-8, разделитель запятая, в столбцах provider и gpu укажите коды из адресов страниц. Даты UTC в формате ГГГГ-ММ-ДД ЧЧ:ММ:СС. До 500 строк.</p><code>{{header}}</code>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="file" name="file" required><button>Проверить</button></form>
+{% if rows %}<form method="post">{% csrf_token %}<textarea hidden name="raw">{{raw}}</textarea>
+<table>{% for row in rows %}<tr><td>{{row.pk|default:"Новая"}}</td><td>{{row.external_id}}</td><td>{{row}}</td><td>{{row.price}} {{row.currency}}</td><td>{{row.get_unit_display}}</td><td>{{row.get_status_display}}</td><td>{{row.until}}</td></tr>{% endfor %}</table><button name="confirm" value="1">Записать все ({{rows|length}})</button></form>{% endif %}
+{% if user.is_superuser %}<h2>Переходы · запросы перенаправления, до 500 последних групп</h2>
+<table><thead><tr><th>Дата</th><th>Провайдер</th><th>Источник</th><th>Кампания</th><th>Страница</th><th>Тип</th><th>Переходы</th></tr></thead>{% for c in clicks %}<tr><td>{{c.time__date}}</td><td>{{c.provider__name}}</td><td>{{c.channel}} {{c.campaign}}</td><td>{{c.path}}</td><td>{{c.affiliate|yesno:"Партнёр,Обычный"}}</td><td>{{c.n}}</td></tr>{% empty %}Переходов нет{% endfor %}</table>
+<h2>Подтверждённые конверсии по отчётам партнёров</h2><table><thead><tr><th>Дата</th><th>Провайдер</th><th>Источник</th><th>Начисления</th><th>Сумма</th></tr></thead>{% for c in sales %}<tr><td>{{c.time__date}}</td><td>{{c.provider__name}}</td><td>{{c.channel}}</td><td>{{c.n}}</td><td>{{c.total}} {{c.currency}}</td></tr>{% empty %}Подтверждений нет{% endfor %}</table>{% endif %}{% endblock %}
