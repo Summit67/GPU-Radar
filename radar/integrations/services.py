@@ -7,7 +7,8 @@ from django.db import transaction
 from django.forms import modelform_factory
 from django.utils import timezone
 
-from radar.models import GPU, Integration, Offer, Provider, SyncRun
+from radar.integrations.reviews import propose
+from radar.models import GPU, Deal, Integration, Offer, Provider, SyncRun
 
 FIELDS = [f.name for f in Offer._meta.fields if f.editable and f.name != "id"]
 Form = modelform_factory(Offer, fields=FIELDS)
@@ -46,6 +47,21 @@ def parse(raw):
 ADAPTERS: dict[str, object] = {}
 
 
+def candidate(provider, item, kind):
+    model = Offer if kind == "offer" else Deal
+    field = "external_id" if kind == "offer" else "slug"
+    obj = model.objects.select_for_update().filter(provider=provider, **{field: item[field]}).first()
+    if obj and kind == "offer" and obj.override_until and obj.override_until > timezone.now():
+        return None
+    obj = obj or model(provider=provider)
+    fields = {f.name for f in model._meta.concrete_fields if f.editable and not f.primary_key}
+    for key, value in item.items():
+        if key not in fields or key in ("provider", "override_until"):
+            raise ValueError
+        setattr(obj, key, value)
+    return obj
+
+
 def sync(integration, sleep=time.sleep):
     p = integration.provider
     adapter = ADAPTERS.get(p.slug)
@@ -54,20 +70,17 @@ def sync(integration, sleep=time.sleep):
     for attempt in range(3):
         try:
             adapter.fetch_capabilities(timeout=8)
-            data = adapter.fetch_offers(timeout=12)
+            offers = list(adapter.fetch_offers(timeout=12))
+            deals = (
+                list(adapter.fetch_deals(timeout=12)) if hasattr(type(adapter), "fetch_deals") else []
+            )
             with transaction.atomic():
-                for item in data:
-                    obj, _ = Offer.objects.select_for_update().get_or_create(
-                        provider=p, external_id=item["external_id"], defaults=item
-                    )
-                    if obj.override_until and obj.override_until > timezone.now():
-                        continue
-                    for k, v in item.items():
-                        if k not in FIELDS or k in ("provider", "override_until"):
-                            raise ValueError
-                        setattr(obj, k, v)
-                    obj.full_clean()
-                    obj.save()
+                Provider.objects.select_for_update().get(pk=p.pk)
+                for kind, items in (("offer", offers), ("deal", deals)):
+                    for item in items:
+                        obj = candidate(p, item, kind)
+                        if obj is not None:
+                            propose(obj, "API")
             result = "ok"
             break
         except Exception as e:

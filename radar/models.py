@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models as m
+from django.db import transaction
 from django.utils import timezone as tz
 
 REG = json.loads((Path(__file__).parent / "data" / "registry.json").read_text(encoding="utf8"))
@@ -71,6 +72,7 @@ def source_url(url):
         settings.EXTRA_DOMAINS,
         {
             "thundercompute.com",
+            "lambda.com",
             "databasemart.com",
             "nvidia.com",
             "huggingface.co",
@@ -230,6 +232,61 @@ class Integration(m.Model):
 
 
 class Affiliate(m.Model):
+    customer_goal = m.PositiveIntegerField(
+        "Цель по клиентам",
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1)],
+        help_text="Сколько клиентов должны выполнить условия программы для перехода на денежные выплаты. Оставьте пустым, если такого порога нет.",
+    )
+    qualified = m.PositiveIntegerField(
+        "Подтверждённые клиенты",
+        blank=True,
+        null=True,
+        help_text="Общее число из кабинета партнёра за весь период. Пусто — данных нет. Ноль — проверено, клиентов пока нет.",
+    )
+    qualification = short(verbose_name="Условие для клиента", blank=True)
+    cash_active = m.BooleanField(
+        "Денежные выплаты уже подключены",
+        default=False,
+        help_text="Отметьте только после подтверждения партнёра. Уведомления о переходе прекратятся.",
+    )
+    progress_at = m.DateTimeField(null=True, editable=False, verbose_name="Данные обновлены")
+    reminded_at = m.DateTimeField(null=True, editable=False, verbose_name="Напоминание отправлено")
+
+    @property
+    def reached(self):
+        return bool(
+            self.customer_goal and self.qualified is not None and self.qualified >= self.customer_goal
+        )
+
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        fields = kwargs.get("update_fields")
+        if fields is not None and not set(fields).intersection(
+            {"qualified", "customer_goal", "cash_active"}
+        ):
+            return super().save(*args, **kwargs)
+        if self.pk:
+            old = Affiliate.objects.select_for_update().filter(pk=self.pk).first()
+            if old and self.qualified != old.qualified:
+                self.progress_at = tz.now() if self.qualified is not None else None
+            elif old:
+                self.progress_at = old.progress_at
+            if old:
+                self.reminded_at = old.reminded_at
+            if old and (
+                old.customer_goal != self.customer_goal
+                or old.cash_active != self.cash_active
+                or not self.reached
+            ):
+                self.reminded_at = None
+        elif self.qualified is not None:
+            self.progress_at = tz.now()
+        if fields is not None:
+            kwargs["update_fields"] = set(fields) | {"progress_at", "reminded_at"}
+        super().save(*args, **kwargs)
+
     provider = m.OneToOneField(Provider, on_delete=m.CASCADE, verbose_name="Провайдер")
     program = link(
         verbose_name="Страница программы",
@@ -363,6 +420,44 @@ class Rate(m.Model):
 
 
 class Offer(Published):
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        old = Offer.objects.select_for_update().filter(pk=self.pk).first() if self.pk else None
+        super().save(*args, **kwargs)
+        row = Offer.objects.get(pk=self.pk)
+        if row.status != "published":
+            return
+        comparable = (
+            old
+            and old.status == "published"
+            and all(
+                getattr(old, k) == getattr(row, k)
+                for k in (
+                    "provider_id",
+                    "external_id",
+                    "currency",
+                    "unit",
+                    "gpu_id",
+                    "region",
+                    "count",
+                    "kind",
+                )
+            )
+        )
+        if comparable and old.price == row.price:
+            return
+        PriceHistory.objects.create(
+            provider=row.provider,
+            code=row.external_id,
+            gpu=f"{row.count} × {row.gpu.name}"[:160],
+            region=row.region,
+            unit=row.unit,
+            currency=row.currency,
+            previous=old.price if comparable else None,
+            current=row.price,
+            source=row.source,
+        )
+
     provider = m.ForeignKey(Provider, on_delete=m.PROTECT, verbose_name="Провайдер")
     external_id = short(
         verbose_name="Код тарифа у провайдера",
@@ -522,3 +617,63 @@ class ChatTurn(m.Model):
     class Meta:
         verbose_name = "сообщение"
         verbose_name_plural = "Статистика сообщений"
+
+
+class Review(Event):
+    kind = short(choices=[("offer", "Тариф"), ("deal", "Акция")], verbose_name="Объект")
+    key = short(verbose_name="Код")
+    target = m.PositiveBigIntegerField(null=True, verbose_name="Исходная запись")
+    origin = short(verbose_name="Источник заявки")
+    before = m.JSONField(verbose_name="До")
+    after = m.JSONField(verbose_name="После")
+    state = short(
+        choices=[
+            ("pending", "Ожидает"),
+            ("approved", "Подтверждено"),
+            ("rejected", "Отклонено"),
+            ("stale", "Устарело"),
+        ],
+        default="pending",
+        db_index=True,
+        verbose_name="Статус",
+    )
+    deadline = m.DateTimeField(verbose_name="Решить до")
+    notified = m.DateTimeField(null=True, verbose_name="Отправлено")
+    decided = m.DateTimeField(null=True, verbose_name="Обработано")
+
+    class Meta:
+        verbose_name = "заявка"
+        verbose_name_plural = "Согласования в Telegram"
+        ordering = ["-time"]
+        constraints = [
+            m.UniqueConstraint(
+                fields=["provider", "kind", "key"],
+                condition=m.Q(state="pending"),
+                name="one_pending_review",
+            )
+        ]
+
+
+class PriceHistory(Event):
+    code = short(verbose_name="Код тарифа")
+    gpu = short(verbose_name="GPU")
+    region = short(verbose_name="Регион")
+    unit = short(choices=UNITS, verbose_name="Единица")
+    currency = short(verbose_name="Валюта")
+    previous = optional(price, verbose_name="Старая цена")
+    current = optional(price, verbose_name="Новая цена")
+    source = link(verbose_name="Источник")
+
+    class Meta:
+        verbose_name = "изменение цены"
+        verbose_name_plural = "История цен"
+        ordering = ["-time"]
+
+
+class DailyReport(m.Model):
+    day = m.DateField(primary_key=True, verbose_name="Дата сводки")
+    sent = m.DateTimeField(null=True, verbose_name="Отправлена")
+
+    class Meta:
+        verbose_name = "сводка"
+        verbose_name_plural = "Ежедневные сводки"

@@ -16,6 +16,11 @@ def add(cls, name, **kw):
 
 
 class Command(BaseCommand):
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--vast-only", action="store_true", help="Publish only Vast.ai on first launch"
+        )
+
     @transaction.atomic
     def handle(self, **options):
         group, new = Group.objects.get_or_create(name="editor")
@@ -50,8 +55,17 @@ class Command(BaseCommand):
                 ),
                 en=en,
             )
+            if options["vast_only"] and p.slug != "vastai":
+                p.status = "disabled"
+                p.save(update_fields=["status"])
             Integration.objects.create(provider=p)
-            Affiliate.objects.create(provider=p, **({"program": program} | terms.get(p.slug, {})))
+            defaults = {"program": program} | terms.get(p.slug, {})
+            if p.slug == "runpod":
+                defaults.update(
+                    customer_goal=25,
+                    qualification="Каждый приглашённый потратил минимум 10 USD на RunPod.",
+                )
+            Affiliate.objects.create(provider=p, **defaults)
         for row in """RTX 4090|24|Ada
 RTX 5090|32|Blackwell
 H100|80|Hopper|SXM

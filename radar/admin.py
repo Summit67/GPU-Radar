@@ -1,16 +1,21 @@
 import csv
 
+from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.admin.models import LogEntry
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Sum
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.html import format_html_join
 
 from radar import models as m
 from radar.integrations import partners
+from radar.integrations.reviews import propose
 from radar.integrations.services import FIELDS, parse, sync
+from radar.integrations.sources import LABELS, SOURCES
 
 admin.site.site_header = "GPU Radar"
 admin.site.site_title = "Панель управления GPU Radar"
@@ -27,12 +32,61 @@ class Pages(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
 
 
-for model in (m.Provider, m.Article, m.GPU, m.AIModel, m.Deal):
+class QueueForReview(Exception):
+    pass
+
+
+class ReviewAdmin(admin.ModelAdmin):
+    def has_delete_permission(self, request, obj=None):
+        return not settings.TELEGRAM_REVIEW and super().has_delete_permission(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        if settings.TELEGRAM_REVIEW and (
+            obj.status == "published"
+            or (change and self.model.objects.filter(pk=obj.pk, status="published").exists())
+        ):
+            raise QueueForReview(obj)
+        super().save_model(request, obj, form, change)
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if settings.TELEGRAM_REVIEW and request.method == "GET":
+            self.message_user(
+                request,
+                "Изменения опубликованных записей и новые публикации отправляются на согласование в Telegram. Для акций укажите источник и отметьте «Проверено».",
+                level=messages.INFO,
+            )
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except QueueForReview as pending:
+            try:
+                row = propose(pending.args[0], "Админка")
+                self.message_user(
+                    request,
+                    f"Заявка №{row.pk} ожидает подтверждения в Telegram." if row else "Изменений нет.",
+                )
+                return redirect("admin:radar_" + self.model._meta.model_name + "_changelist")
+            except ValidationError as error:
+                self.message_user(request, " ".join(error.messages), level=messages.ERROR)
+                return redirect(request.path)
+
+
+@admin.register(m.Deal)
+class Deals(ReviewAdmin, Pages):
+    pass
+
+
+@admin.register(m.Article)
+class Guides(Pages):
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(deal__isnull=True)
+
+
+for model in (m.Provider, m.GPU, m.AIModel):
     admin.site.register(model, Pages)
 
 
 @admin.register(m.Offer)
-class Offers(admin.ModelAdmin):
+class Offers(ReviewAdmin):
     list_display = [
         "external_id",
         "provider",
@@ -50,13 +104,41 @@ class Offers(admin.ModelAdmin):
 
 @admin.register(m.Integration)
 class Integrations(admin.ModelAdmin):
-    list_display = ["provider", "mode", "confirmed", "interval_minutes"]
+    list_display = ["provider", "references", "mode", "confirmed", "interval_minutes"]
+    list_select_related = ("provider",)
+    readonly_fields = ("references", "limitations")
+
+    @admin.display(description="Где проверять")
+    def references(self, obj):
+        if not obj or not obj.provider_id:
+            return "Выберите провайдера"
+        row = SOURCES.get(obj.provider.name, {})
+        return (
+            format_html_join(
+                " · ",
+                '<a href="{}" target="_blank" rel="noopener noreferrer">{}</a>',
+                ((row[k], label) for k, label in LABELS.items() if row.get(k)),
+            )
+            or "Нет данных"
+        )
+
+    @admin.display(description="Как сверять")
+    def limitations(self, obj):
+        return SOURCES.get(obj.provider.name, {}).get("note", "") if obj and obj.provider_id else ""
+
     list_filter = ["mode", "confirmed"]
     fieldsets = [
         (
             "Получение цен",
             {
-                "fields": ("provider", "mode", "documentation", "interval_minutes"),
+                "fields": (
+                    "provider",
+                    "references",
+                    "limitations",
+                    "mode",
+                    "documentation",
+                    "interval_minutes",
+                ),
                 "description": "Для реферальных ссылок откройте раздел «Партнёрские программы». Автообновление требует адаптера провайдера.",
             },
         ),
@@ -132,6 +214,38 @@ for event in (m.Click, m.SyncRun, LogEntry):
     admin.site.register(event, ReadOnly)
 
 
+@admin.register(m.Review)
+class ReviewLog(ReadOnly):
+    list_filter = ["state", "kind", "provider"]
+    search_fields = ["key", "provider__name"]
+
+    def get_list_display(self, r):
+        return [
+            "id",
+            "time",
+            "provider",
+            "key",
+            "kind",
+            "origin",
+            "state",
+            "deadline",
+            "notified",
+            "decided",
+        ]
+
+
+@admin.register(m.PriceHistory)
+class History(ReadOnly):
+    list_filter = ["provider", "currency", "unit"]
+    search_fields = ["code", "gpu", "provider__name"]
+
+    def get_list_display(self, r):
+        return ["time", "provider", "code", "gpu", "region", "previous", "current", "currency", "unit"]
+
+
+admin.site.register(m.DailyReport, ReadOnly)
+
+
 def dashboard(r):
     if not r.user.has_perm("radar.view_offer"):
         return HttpResponseForbidden()
@@ -150,12 +264,20 @@ def dashboard(r):
                 if not f and r.POST.get("confirm"):
                     editor = admin.site._registry[m.Offer]
                     for row in rows:
+                        if settings.TELEGRAM_REVIEW:
+                            propose(row, "CSV")
+                            continue
                         new = row.pk is None
                         row.save()
                         (editor.log_addition if new else editor.log_change)(r, row, "CSV")
-                    messages.success(r, f"Записей сохранено — {len(rows)}")
+                    messages.success(
+                        r,
+                        "Изменения направлены в Telegram на согласование."
+                        if settings.TELEGRAM_REVIEW
+                        else f"Записей сохранено — {len(rows)}",
+                    )
                     return redirect(r.path)
-        except (ValueError, UnicodeError, csv.Error) as ex:
+        except (ValidationError, ValueError, UnicodeError, csv.Error) as ex:
             m.SyncRun.objects.create(result="CSV error")
             messages.error(r, str(ex))
     offers = m.Offer.objects.filter(
@@ -169,6 +291,7 @@ def dashboard(r):
         errors=m.SyncRun.objects.filter(result="CSV error").count(),
         raw=raw,
         rows=rows,
+        review=settings.TELEGRAM_REVIEW,
         header=",".join(FIELDS),
     )
     if r.user.is_superuser:

@@ -9,7 +9,7 @@ register = template.Library()
 GROUPS = [
     ("Партнёрство", ["affiliate", "conversion", "click"]),
     ("Каталог", ["provider", "gpu", "aimodel", "offer", "rate"]),
-    ("Мониторинг и обновления", ["integration", "syncrun"]),
+    ("Мониторинг и обновления", ["review", "pricehistory", "dailyreport", "integration", "syncrun"]),
     ("Публикации", ["article", "deal", "info"]),
     ("Управление", ["config", "user", "group", "logentry"]),
 ]

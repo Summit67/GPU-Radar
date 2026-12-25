@@ -19,6 +19,10 @@
  }
  function showLast(){
   log.scrollTop=log.scrollHeight
+  const last=log.lastElementChild
+  if(last?.querySelector('.market-quotes')&&last.offsetHeight>log.clientHeight){
+   log.scrollTop+=last.getBoundingClientRect().top-log.getBoundingClientRect().top-5
+  }
   if(form.getBoundingClientRect().bottom>innerHeight)form.scrollIntoView({block:'nearest'})
  }
  function busy(on){
@@ -31,6 +35,28 @@
  function display(response,answer){
    state=answer.state
    response.textContent=answer.message
+   if(answer.quotes?.length){
+    const group=document.createElement('div')
+    group.className='market-quotes'
+    for(const q of answer.quotes){
+     const card=document.createElement('article')
+     const title=document.createElement('strong')
+     title.textContent=q.count+' × '+q.gpu+' · '+q.ram+' MB'
+     const cost=document.createElement('b')
+     cost.textContent='$'+q.rate+tr('/ч','/h')+' · $'+q.total+tr(' всего',' total')
+     const meta=document.createElement('span')
+     meta.textContent=[q.location,tr('Надёжность ','Reliability ')+q.reliability+'%', 'Machine ID '+q.machine,'#'+q.id].filter(Boolean).join(' · ')
+     card.append(title,cost,meta)
+     group.append(card)
+    }
+    response.append(group)
+    const age=document.createElement('small')
+    const mark=()=>{age.textContent=tr('Снимок рынка старше 45 секунд. Обновите цены перед выбором.','Snapshot older than 45 seconds. Refresh before choosing.')}
+    const remaining=answer.checked_at*1000+45000-Date.now()
+    if(remaining<=0)mark()
+    else setTimeout(mark,remaining)
+    response.append(age)
+   }
    if(answer.notice){
     const note=document.createElement('small')
     note.textContent=answer.notice
@@ -76,7 +102,8 @@
     bubble(item.message,true)
     display(bubble(''),item.answer)
    }
-   log.scrollTop=log.scrollHeight
+   if(log.lastElementChild?.querySelector('.market-quotes'))showLast()
+   else log.scrollTop=log.scrollHeight
   }else sessionStorage.removeItem(key)
  }catch{}
  async function ask(message,task){
@@ -95,7 +122,7 @@
   pending=controller
   busy(true)
   showLast()
-  const timer=setTimeout(()=>controller.abort(),18000)
+  const timer=setTimeout(()=>controller.abort(),25000)
   try{
    const r=await fetch('/api/chat',{method:'POST',signal:controller.signal,
     headers:{'Content-Type':'application/json','X-CSRFToken':form.dataset.token},

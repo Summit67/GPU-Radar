@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 env = os.getenv
+VAST_LIVE = env("VAST_LIVE", "1") == "1"
 PROD = env("PRODUCTION") == "1"
 SECRET_KEY = env("SECRET_KEY") or secrets.token_urlsafe(48)
 SITE = env("SITE", "http://127.0.0.1:8077").rstrip("/")
@@ -66,6 +67,7 @@ if env("POSTGRES_HOST"):
     )
 LANGUAGE_CODE = "ru"
 TIME_ZONE = "UTC"
+TELEGRAM_REVIEW = env("TELEGRAM_REVIEW", "1" if env("TELEGRAM_OWNER_ID") else "0") == "1"
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STATIC_URL = "/static/"

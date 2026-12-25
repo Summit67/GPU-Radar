@@ -1,15 +1,18 @@
 import json
 import re
 import uuid
+from datetime import datetime, timezone
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.core import signing
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
 from radar.assistant import interpret, meter
 from radar.calculators.calc import advisor, num, rental
-from radar.catalog import filters, live
+from radar.catalog import filters, live, target
+from radar.integrations import vast
 from radar.models import GPU, AIModel, Article, ChatTurn, Provider
 
 
@@ -37,6 +40,8 @@ def reply(data, visitor="internal"):
     advice = ""
     memory = state.pop("recent_turns", [])
     links = []
+    quotes = []
+    checked_at = None
     notice = ""
 
     def action(label, path):
@@ -58,6 +63,8 @@ def reply(data, visitor="internal"):
             message=body,
             choices=choices,
             links=links,
+            quotes=quotes,
+            checked_at=checked_at,
             notice=notice,
             state=signing.dumps(state, salt="gpu-chat", compress=True),
         )
@@ -71,7 +78,17 @@ def reply(data, visitor="internal"):
         t,
     )
     task = data.get("task")
-    if task:
+    refresh = t in ("обновить цены", "refresh prices") and state.get("task")
+    simple_gpu = re.fullmatch(
+        r"(?:(?:найди|покажи|find|show)\s+)?(?:\d{1,2}\s*(?:gpu|[xх×])\s*)?"
+        r"rtx\s*\d{4}(?:\s+(?:на |for )?\d+\s*(?:час(?:а|ов)?|ч|hours?|h))?[.?!]?",
+        t,
+    )
+    if refresh:
+        values = {}
+    elif simple_gpu and not task:
+        values["task"] = "cost"
+    elif task:
         if task not in interpret.TASKS:
             raise ValueError
         values["task"] = task
@@ -177,13 +194,21 @@ def reply(data, visitor="internal"):
                 values.update(task="llm", model=model.slug)
             values["params"] = str(model.params)
             break
-    for gpu in live(GPU):
-        if gpu.name.lower() in t or re.search(
-            r"\b" + re.escape(gpu.name.lower().removeprefix("rtx ")) + r"\b", t
-        ):
+    hardware = re.sub(r"\brtx\s*(?=\d)", "rtx ", t)
+    for gpu in sorted(live(GPU), key=lambda gpu: -len(gpu.name)):
+        if re.search(r"\b" + re.escape(gpu.name.lower().removeprefix("rtx ")) + r"\b", hardware):
             values["gpu"] = gpu.slug
             values.setdefault("task", "cost")
             break
+    else:
+        if re.search(r"\brtx\s*\d{4}", t):
+            return answer(
+                tr(
+                    "Этой модели пока нет в справочнике. Укажите объём VRAM или выберите карту.",
+                    "This model is not in the catalogue. Enter a VRAM requirement or choose a card.",
+                ),
+                choices=["RTX 4090", "RTX 5090", "24 GB"],
+            )
     if field == "bits" and re.search("не знаю|not sure|unsure", t):
         values["bits"] = "4"
     if field == "params" and re.search("не знаю|not sure|unsure", t):
@@ -209,6 +234,7 @@ def reply(data, visitor="internal"):
     state.update(values)
     mode = state.get("task")
     money = state["currency"]
+    requested = None
     if state.get("gpu"):
         requested = live(GPU).filter(slug=state["gpu"]).first()
         if requested:
@@ -405,6 +431,68 @@ def reply(data, visitor="internal"):
             )
         )
         args["max"] = format(budget / period, ".10f")
+    if (
+        settings.VAST_LIVE
+        and args["kind"] == "on-demand"
+        and args.get("provider", "vastai") == "vastai"
+    ):
+        provider = live(Provider).select_related("affiliate").filter(slug="vastai").first()
+        if provider and (not args.get("gpu") or requested):
+            if money != "USD" and budget is not None:
+                details.append(
+                    tr(
+                        "Vast.ai указывает ставки в USD. Для проверки бюджета укажите его в USD.",
+                        "Vast.ai quotes in USD. Specify a USD budget to check that limit.",
+                    )
+                )
+            else:
+                try:
+                    checked_at, market = vast.search(
+                        requested, int(minimum), int(num(args, "count", 1, 1, 1024, True))
+                    )
+                    quotes = vast.select(market, period, budget)
+                except vast.Unavailable:
+                    details.append(
+                        tr(
+                            "Vast.ai временно не отвечает. Проверю сохранённые тарифы.",
+                            "Vast.ai search unavailable. Checking saved rates.",
+                        )
+                    )
+                else:
+                    if quotes:
+                        stamp = datetime.fromtimestamp(checked_at, timezone.utc).strftime(
+                            "%d.%m %H:%M:%S UTC"
+                        )
+                        details.append(
+                            tr(
+                                f"Vast.ai · по запросу · расчёт за {period} ч в USD. Проверено {stamp}.",
+                                f"Vast.ai · on-demand · {period} h estimate in USD. Checked {stamp}.",
+                            )
+                        )
+                        details.append(
+                            tr(
+                                "Ставка за весь инстанс. Подбор по памяти и цене, надёжность от 98%. На площадке сверьте Machine ID, доступность и доплаты за диск и трафик.",
+                                "Full instance rate. Matched by memory and price, reliability ≥98%. Check Machine ID, stock and extra storage and network fees on the marketplace.",
+                            )
+                        )
+                        url, partner = target(provider)
+                        if url:
+                            links.append(
+                                dict(
+                                    label=tr("Открыть Vast.ai ↗", "Open Vast.ai ↗"),
+                                    url=f"/go/vastai?from={base}/chat",
+                                    partner=partner,
+                                )
+                            )
+                        return answer(
+                            "\n".join(details), choices=[tr("Обновить цены", "Refresh prices")]
+                        )
+                    details.append(
+                        tr(
+                            "На Vast.ai нет подходящих предложений среди проверенных машин с надёжностью от 98%.",
+                            "No matching verified Vast.ai listings with at least 98% reliability.",
+                        )
+                    )
     rows = [
         x
         for x in filters(args, money)

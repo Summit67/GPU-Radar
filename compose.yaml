@@ -18,21 +18,43 @@ services:
     env_file: .env
     environment:
       POSTGRES_HOST: db
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_OWNER_ID: ""
+      TELEGRAM_REVIEW: ${TELEGRAM_OWNER_ID:+1}
     depends_on:
       db: {condition: service_healthy}
     ports: ["127.0.0.1:8077:8080"]
-    command: sh -c "python manage.py migrate --noinput && python manage.py seed && waitress-serve --port=8080 radar.wsgi:application"
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed --vast-only && waitress-serve --port=8080 radar.wsgi:application"
     healthcheck:
       test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health/')"]
       interval: 15s
     restart: unless-stopped
   worker:
     <<: *app
+    environment:
+      POSTGRES_HOST: db
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_OWNER_ID: ""
+      TELEGRAM_REVIEW: ${TELEGRAM_OWNER_ID:+1}
+      VAST_API_KEY: ""
     ports: []
     depends_on:
       web: {condition: service_healthy}
     command: python manage.py worker
     healthcheck: {disable: true}
+  telegram:
+    image: gpu-radar:local
+    build: .
+    depends_on:
+      web: {condition: service_healthy}
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_OWNER_ID: ${TELEGRAM_OWNER_ID:-}
+      TELEGRAM_REPORT_HOUR: ${TELEGRAM_REPORT_HOUR:-9}
+    command: python manage.py telegram_monitor
+    restart: on-failure
 volumes:
   data:
 

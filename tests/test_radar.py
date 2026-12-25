@@ -10,7 +10,7 @@ from django.contrib.auth.models import Group, User
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import Client, SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.utils.timezone import now
 
 from radar import models as m
@@ -72,6 +72,7 @@ class Calculations(SimpleTestCase):
         )
 
 
+@override_settings(VAST_LIVE=False)
 class Integration(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -161,6 +162,7 @@ class Integration(TestCase):
         self.assertEqual(self.client.get("/admin/radar/affiliate/").status_code, 403)
         self.assertEqual(self.client.get("/admin/auth/user/").status_code, 403)
 
+    @override_settings(TELEGRAM_REVIEW=False)
     def test_csv(self):
         stream = io.StringIO()
         writer = csv.DictWriter(stream, FIELDS)
@@ -190,6 +192,10 @@ class Integration(TestCase):
         self.assertEqual(m.Offer.objects.count(), 6)
         self.client.post(path, dict(raw=raw + "bad", confirm="1"))
         self.assertEqual(m.Offer.objects.count(), 6)
+        with override_settings(TELEGRAM_REVIEW=True):
+            self.client.post(path, dict(raw=raw, confirm="1"))
+            self.assertEqual(m.Offer.objects.count(), 6)
+            self.assertTrue(m.Review.objects.filter(key="csv", origin="CSV", state="pending").exists())
         self.client.post(path, dict(raw=raw, confirm="1"))
         self.assertEqual(m.Offer.objects.count(), 7)
         self.assertEqual(LogEntry.objects.count(), 1)

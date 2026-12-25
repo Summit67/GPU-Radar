@@ -1,0 +1,83 @@
+{
+  "Vast.ai": {
+    "price": "https://docs.vast.ai/guides/instances/pricing",
+    "api": "https://docs.vast.ai/cli/reference/search-offers",
+    "news": "",
+    "note": "Поиск предложений через CLI с ключом. Сравнивать одинаковые GPU и тип аренды. Цена конкретного хоста может исчезнуть. Бронирование и прерываемые ставки не считать акциями."
+  },
+  "RunPod": {
+    "price": "https://www.runpod.io/pricing",
+    "api": "https://graphql-spec.runpod.io/",
+    "news": "https://www.runpod.io/blog",
+    "note": "GraphQL для ставок и доступности. Проверить ключ и отделить публичную цену от частного пула. Сверять Pods отдельно от Serverless. В блоге искать объявления о снижении цен. Для автоматического запроса к документации получен HTTP 403."
+  },
+  "Novita AI": {
+    "price": "",
+    "api": "",
+    "news": "https://blogs.novita.ai/",
+    "note": "Старые страницы RTX 4090 и Bare Metal вернули 404. Текущий прайс относится к API моделей и песочницам. Нужен новый источник аренды GPU от провайдера. В блоге сверять сроки и продукт.",
+    "other": "https://novita.ai/pricing"
+  },
+  "Cherry Servers": {
+    "price": "https://www.cherryservers.com/dedicated-gpu-servers",
+    "api": "https://api.cherryservers.com/doc/",
+    "news": "https://www.cherryservers.com/promotions",
+    "note": "Публичный GET /v1/plans вернул 82 тарифа без явных моделей GPU. Для GPU использовать отдельную страницу и уточнить API. В акциях проверять конфигурацию и период оплаты."
+  },
+  "Massed Compute": {
+    "price": "https://massedcompute.com/",
+    "api": "https://massedcompute.com/products/inventory-api/",
+    "news": "",
+    "note": "Запросить доступ к Inventory API и токен для чтения. Сверить поля цены с каталогом on-demand. Отдельная лента акций не подтверждена."
+  },
+  "CloudGPU": {
+    "price": "https://cloudgpu.app/en/rent-gpu",
+    "api": "",
+    "news": "",
+    "note": "Проверять выбранную конфигурацию, минимальное списание и диск в каталоге. Тарифы API моделей и бонусы за приглашения не являются скидкой на GPU."
+  },
+  "Selectel": {
+    "price": "https://selectel.ru/services/gpu/",
+    "api": "",
+    "news": "https://selectel.ru/services/offerwall/",
+    "note": "Страница GPU и витрина спецпредложений. Разделять облачные и выделенные серверы. Проверять срок аренды, регион, НДС и наличие видеокарты."
+  },
+  "Timeweb Cloud": {
+    "price": "https://timeweb.cloud/services/gpu",
+    "api": "",
+    "news": "https://timeweb.cloud/blog",
+    "note": "Проверять конфигуратор GPU и датированные объявления в блоге. Применимость акции к конкретной карте обязательна. Гранты не считать снижением тарифа."
+  },
+  "Thunder Compute": {
+    "price": "https://www.thundercompute.com/pricing",
+    "api": "",
+    "news": "https://www.thundercompute.com/blog",
+    "note": "Использовать тарифы домена .com. До автоматизации уточнить у партнёра связь с доменом .one из каталога. Оптовые условия и реферальные кредиты не считать общей акцией."
+  },
+  "Hyperstack": {
+    "price": "https://www.hyperstack.cloud/gpu-pricing",
+    "api": "https://docs.hyperstack.cloud/docs/billing/pricebook/",
+    "news": "",
+    "note": "Pricebook API показывает ставки аккаунта. Для публичного каталога сверять общий прайс. Spot учитывать как отдельный тариф."
+  },
+  "TensorDock": {
+    "price": "",
+    "api": "",
+    "news": "",
+    "note": "TensorDock перешёл на Lightning AI. Консоль перенаправляет на объявление. Не переносить тарифы и партнёрскую ссылку без проверки новых условий.",
+    "change": "https://www.tensordock.com/lightning",
+    "newprice": "https://lightning.ai/pricing"
+  },
+  "Lambda": {
+    "price": "https://lambda.com/pricing",
+    "api": "https://docs.lambda.com/api/cloud",
+    "news": "",
+    "note": "В Cloud API проверять List available instance types с ключом. price_cents_per_hour относится к инстансу. Учитывать число карт. Долгосрочные обязательства отдельно."
+  },
+  "GPU Mart": {
+    "price": "https://www.gpu-mart.com/pricing",
+    "api": "",
+    "news": "https://www.gpu-mart.com/sale-2026",
+    "note": "Сверять прайс и страницу распродажи. Проверять даты, срок первого платежа, цену продления и наличие. Ссылка на кампанию 2026 года может устареть. Из локальной сети получен тайм-аут."
+  }
+}

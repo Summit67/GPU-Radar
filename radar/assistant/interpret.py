@@ -29,7 +29,7 @@ PATTERNS = {
     "vram": N + r"(?:gb|гб|гигабайт)",
     "hours": N + r"(?:ч(?:ас\w*)?\b|h(?:ours?|rs?)?\b)",
     "days": N + r"(?:дн|день|дня|days?)",
-    "count": r"(\d+)\s*(?:gpu\b|видеокарт|карт\b)",
+    "count": r"\b(\d{1,3})\s*(?:gpu\b|видеокарт|карт\b|[xх×]\s*(?=rtx|[ahb]\d))",
     "budget": r"(?:бюджет\w*|до\b|budget|under|up to)\s*(?:в |of )?[₽$€£]?\s*" + N,
     "rate": r"(?:ставк\w*|rate)\s*[:=]?\s*[₽$€£]?\s*" + N,
 }

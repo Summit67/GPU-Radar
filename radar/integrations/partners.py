@@ -10,6 +10,7 @@ from django.utils.html import format_html
 
 from radar import models as m
 from radar.catalog import target
+from radar.integrations import progress
 
 STATES = {
     "live": "Подключена",
@@ -80,6 +81,13 @@ class StateFilter(admin.SimpleListFilter):
 
 
 class PartnerForm(forms.ModelForm):
+    progress_version = forms.CharField(required=False, widget=forms.HiddenInput)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        stamp = self.instance.progress_at
+        self.initial["progress_version"] = stamp.isoformat() if stamp else ""
+
     class Meta:
         model = m.Affiliate
         fields = "__all__"
@@ -99,6 +107,10 @@ class PartnerForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        if self.instance.pk and data.get("progress_version", "") != self.initial["progress_version"]:
+            raise forms.ValidationError(
+                "Счётчик клиентов изменился. Обновите страницу перед сохранением."
+            )
         p, url = data.get("provider") or getattr(self.instance, "provider", None), data.get("target")
         if url and url in (data.get("program"), data.get("signup")):
             self.add_error(
@@ -138,16 +150,40 @@ def join_label(obj):
 @admin.register(m.Affiliate)
 class Partners(admin.ModelAdmin):
     form = PartnerForm
-    list_display = ["provider", "connection", "terms_short", "traffic", "income", "program_link"]
+    list_display = [
+        "provider",
+        "connection",
+        "progress_meter",
+        "terms_short",
+        "traffic",
+        "income",
+        "program_link",
+    ]
     search_fields = ["provider__name", "provider__slug", "promo"]
     search_help_text = "Поиск по провайдеру или промокоду"
-    list_filter = [StateFilter, "payout"]
+    list_filter = [StateFilter, "payout", "cash_active"]
     ordering = ["provider__name"]
     actions = None
     change_list_template = "admin/partners.html"
     change_form_template = "admin/partner_form.html"
     fieldsets = [
         ("Ваша ссылка", {"fields": ("provider", "target", "approved")}),
+        (
+            "Переход на денежные выплаты",
+            {
+                "fields": (
+                    "progress_meter",
+                    "qualified",
+                    "customer_goal",
+                    "qualification",
+                    "cash_active",
+                    "progress_at",
+                    "reminded_at",
+                    "progress_version",
+                ),
+                "description": "Внесите данные из отчёта партнёра. При достижении цели бот напомнит о переходе в Telegram. Денежный статус подтверждает сам партнёр.",
+            },
+        ),
         (
             "Дополнительно",
             {"classes": ("collapse",), "fields": ("promo", "proof", "checked", "expires")},
@@ -172,7 +208,20 @@ class Partners(admin.ModelAdmin):
     ]
 
     def get_readonly_fields(self, request, obj=None):
-        return ("provider",) if obj else ()
+        return (("provider",) if obj else ()) + ("progress_meter", "progress_at", "reminded_at")
+
+    @admin.display(description="Прогресс по клиентам")
+    def progress_meter(self, obj):
+        if not obj.customer_goal or obj.qualified is None:
+            return progress.summary(obj)
+        return format_html(
+            '<div class="partner-meter"><strong>{} / {}</strong><progress max="{}" value="{}"></progress><span>{}</span></div>',
+            obj.qualified,
+            obj.customer_goal,
+            obj.customer_goal,
+            min(obj.qualified, obj.customer_goal),
+            progress.summary(obj),
+        )
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "provider":

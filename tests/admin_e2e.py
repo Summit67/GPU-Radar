@@ -38,10 +38,14 @@ class PanelBrowser(StaticLiveServerTestCase):
             self.assertIn("12%", page.inner_text(".terms-grid"))
             edit_url = page.url
             page.fill("#id_target", "https://console.runpod.io/?test=1")
+            self.assertEqual(page.input_value("#id_customer_goal"), "25")
+            page.fill("#id_qualified", "24")
             page.check("#id_approved")
             page.click('[name="_save"]')
             page.wait_for_selector(".status.live")
+            self.assertIn("24 / 25", page.inner_text("#result_list"))
             page.goto(edit_url)
+            self.assertIn("Осталось 1", page.inner_text(".partner-meter"))
             self.assertIn("Подключена", page.inner_text(".focus"))
             self.assertIn("12%", page.inner_text(".terms-grid"))
             for path in [

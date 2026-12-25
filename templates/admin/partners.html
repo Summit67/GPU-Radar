@@ -12,7 +12,7 @@
 </div>
 <p class="hint">Нажмите на провайдера, чтобы посмотреть условия и вставить личную ссылку. Стрелка ↗ открывает сайт партнёра.</p>
 <nav class="paylinks"><a href="?payout=cash">Денежные выплаты</a><a href="?payout=conditional">Деньги при выполнении условий</a><a href="?payout=credits">Бонусы</a><a href="?payout=unknown">Уточнить выплаты</a></nav>
-<p class="hint accounting">С начала месяца по UTC учитываются только партнёрские переходы и подтверждённые начисления. Прочерк означает, что начислений нет.</p>
+<p class="hint accounting">Переходы и подтверждённые начисления показаны с начала месяца по UTC. Прогресс по клиентам заполняется отдельно по данным партнёра в карточке или через /partners в Telegram.</p>
 {% if missing and has_add_permission %}<p class="focus">Без карточки программы {% for p in missing %}<a href="add/?provider={{p.pk}}">+ {{p.name}}</a>{% endfor %}</p>{% endif %}
 {{block.super}}{% endblock %}
 {% block object-tools %}{% if missing %}{{block.super}}{% endif %}{% endblock %}
